@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minutes — Mac の議事録アプリ</title>
-<meta name="description" content="Mac で会議を録音し、話者付きの文字起こし・要約・決定事項・アクションまでまとめる議事録アプリ。録音とライブ字幕はこの Mac の中で。無料・オープンソース。">
+<title>Minutes — Mac・iPhone・Apple Watch の議事録アプリ</title>
+<meta name="description" content="会議を録音して、話者付きの文字起こし・要約・決定事項・アクションまでまとめる議事録アプリ。オンラインの会議は Mac で、対面の会議は iPhone と Apple Watch で。Mac のアプリは無料・オープンソース。">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="en" href="https://minutes.tools/en/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Minutes — 会議は、話すことに集中しよう。">
-<meta property="og:description" content="Mac で会議を録音し、話者付きの文字起こしと要約から議事録を作るアプリ。無料・オープンソース。">
+<meta property="og:description" content="Mac・iPhone・Apple Watch で会議を録音し、話者付きの文字起こしと要約から議事録を作るアプリ。Mac のアプリは無料・オープンソース。">
 <meta property="og:url" content="https://minutes.tools/">
 <meta property="og:image" content="https://minutes.tools/assets/og-image.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,6 +25,9 @@
 <svg aria-hidden="true" width="0" height="0" class="absolute">
   <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol>
   <symbol id="i-download" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9"/><path d="m6.5 9 3.5 3.5L13.5 9"/><path d="M4 14.5v.75A1.75 1.75 0 0 0 5.75 17h8.5A1.75 1.75 0 0 0 16 15.25v-.75"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.75"/><path d="M10.5 5.6h3"/></g></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.75" y="6.75" width="10.5" height="10.5" rx="3"/><path d="m9 6.75.6-3.5h4.8l.6 3.5M9 17.25l.6 3.5h4.8l.6-3.5"/></g></symbol>
+  <symbol id="i-mac" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5" width="15" height="10.5" rx="1.75"/><path d="M2.5 18.5h19"/></g></symbol>
   <symbol id="i-check" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.25"/><path d="m7 10.2 2.1 2.05L13.2 8"/></g></symbol>
 </svg>
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-canvas">本文へ</a>
@@ -38,9 +41,9 @@
       </picture>
     </a>
     <a class="hidden rounded-full px-3 py-1.5 text-sm text-ink-2 transition-colors hover:text-ink md:inline-flex" href="#features">できること</a>
-    <a class="hidden rounded-full px-3 py-1.5 text-sm text-ink-2 transition-colors hover:text-ink md:inline-flex" href="#screens">画面</a>
-    <a class="hidden rounded-full px-3 py-1.5 text-sm text-ink-2 transition-colors hover:text-ink md:inline-flex" href="#privacy">送信先</a>
-    <a class="hidden rounded-full px-3 py-1.5 text-sm text-ink-2 transition-colors hover:text-ink lg:inline-flex" href="#waitlist">待機リスト</a>
+    <a class="hidden rounded-full px-3 py-1.5 text-sm text-ink-2 transition-colors hover:text-ink md:inline-flex" href="#mobile">iPhone・Watch</a>
+    <a class="hidden rounded-full px-3 py-1.5 text-sm text-ink-2 transition-colors hover:text-ink md:inline-flex" href="#pricing">料金</a>
+    <a class="hidden rounded-full px-3 py-1.5 text-sm text-ink-2 transition-colors hover:text-ink lg:inline-flex" href="#privacy">送信先</a>
     <a class="grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:text-ink" href="https://github.com/pictors/minutes" aria-label="GitHub のリポジトリ">
       <svg aria-hidden="true" class="size-[18px]"><use href="#i-github"/></svg>
     </a>
@@ -56,23 +59,23 @@
     <div class="mx-auto max-w-5xl text-center">
       <p class="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-[13px] font-medium text-ink-2 motion-safe:animate-rise">
         <span class="relative flex size-2" aria-hidden="true"><span class="absolute inset-0 rounded-full bg-rec opacity-60 motion-safe:animate-ping"></span><span class="relative size-2 rounded-full bg-rec"></span></span>
-        Mac の議事録アプリ
+        Mac・iPhone・Apple Watch の議事録アプリ
       </p>
       <h1 id="hero-title" class="display mt-7 motion-safe:animate-rise motion-safe:[animation-delay:80ms]">
         <span class="inline-block">会議は、</span><br class="max-sm:hidden"><span class="inline-block"><span class="bg-linear-to-r from-accent to-violet bg-clip-text text-transparent">話すこと</span>に</span><span class="inline-block">集中しよう。</span>
       </h1>
-      <p class="lead mx-auto mt-7 max-w-2xl motion-safe:animate-rise motion-safe:[animation-delay:160ms]">Minutes は、Mac で会議を録音して、話者付きの文字起こし・要約・決定事項・アクションまでまとめる議事録アプリです。録音とライブ字幕は、この Mac の中で行います。</p>
+      <p class="lead mx-auto mt-7 max-w-2xl motion-safe:animate-rise motion-safe:[animation-delay:160ms]">Minutes は、会議を録音して、話者付きの文字起こし・要約・決定事項・アクションまでまとめる議事録アプリです。オンラインの会議は Mac で、対面の会議は iPhone と Apple Watch で録れます。</p>
       <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row motion-safe:animate-rise motion-safe:[animation-delay:240ms]">
         <a class="btn btn-primary max-sm:w-full max-sm:max-w-80" href="https://github.com/pictors/minutes/releases/latest/download/Minutes.dmg">
           <svg aria-hidden="true" class="size-[18px]"><use href="#i-download"/></svg>
           Mac 用をダウンロード
         </a>
-        <a class="btn btn-secondary max-sm:w-full max-sm:max-w-80" href="https://github.com/pictors/minutes">
-          <svg aria-hidden="true" class="size-[18px]"><use href="#i-github"/></svg>
-          ソースコード
+        <a class="btn btn-secondary max-sm:w-full max-sm:max-w-80" href="https://apps.apple.com/jp/app/id6839002031">
+          <svg aria-hidden="true" class="size-[18px]"><use href="#i-phone"/></svg>
+          iPhone・Apple Watch 用
         </a>
       </div>
-      <p class="phrase mt-5 text-[13px] text-ink-3 motion-safe:animate-rise motion-safe:[animation-delay:300ms]">無料・オープンソース ・ macOS 26 以降 ・ Apple Silicon</p>
+      <p class="phrase mt-5 text-[13px] text-ink-3 motion-safe:animate-rise motion-safe:[animation-delay:300ms]">Mac のアプリは無料・オープンソース（macOS 26 以降・Apple Silicon） ・ iPhone と Apple Watch は App Store から（iOS 26・watchOS 26 以降）</p>
     </div>
 
     <div class="relative mx-auto mt-16 max-w-6xl sm:mt-24 motion-safe:animate-rise motion-safe:[animation-delay:380ms]">
@@ -143,7 +146,7 @@
   <section id="features" class="px-4 pt-28 sm:px-6 sm:pt-40" aria-labelledby="features-title">
     <div class="mx-auto max-w-6xl">
       <div class="mx-auto max-w-3xl text-center" data-reveal>
-        <p class="eyebrow">できること</p>
+        <p class="eyebrow">Mac でできること</p>
         <h2 id="features-title" class="section-title mt-3"><span class="inline-block">議事録は、</span><span class="inline-block">Minutes が書く。</span></h2>
         <p class="lead mx-auto mt-5 max-w-2xl">会議アプリの音と自分の声を録り、会議が終わったら、選んだサービスで文字起こしと要約を作ります。メニューバーに常駐して、会議を待ちます。</p>
       </div>
@@ -269,13 +272,184 @@
     </div>
   </section>
 
+  <!-- iPhone と Apple Watch -->
+  <section id="mobile" class="px-4 pt-28 sm:px-6 sm:pt-40" aria-labelledby="mobile-title">
+    <div class="mx-auto max-w-6xl">
+      <div class="mx-auto max-w-3xl text-center" data-reveal>
+        <p class="eyebrow">iPhone と Apple Watch</p>
+        <h2 id="mobile-title" class="section-title mt-3"><span class="inline-block">対面の会議は、</span><span class="inline-block">手もとで録る。</span></h2>
+        <p class="lead mx-auto mt-5 max-w-2xl">会議室や外出先の会議は、iPhone か Apple Watch で録音します。録音を止めると、Minutes クラウドが文字起こしと議事録を作り、iPhone でも Mac でも読めます。Mac がなくても使えます。</p>
+      </div>
+
+      <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-6">
+        <article class="card grid items-center gap-10 p-6 sm:p-8 md:col-span-4 md:grid-cols-[1fr_auto] md:gap-12 md:p-12 md:pb-0" data-reveal>
+          <div class="md:pb-12">
+            <h3 class="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-[2.25rem]"><span class="inline-block">議事録は、</span><span class="inline-block">iPhone に届く。</span></h3>
+            <p class="card-text mt-5"><strong>iPhone のアプリ。</strong>要約・決まったこと・やること・確かめることを読めます。根拠の時刻を押すと、全文のその発言へ飛んで、そこから音声を聞けます。やることは、その場で済みにできます。</p>
+            <ul class="mt-7 flex flex-wrap gap-2 text-[13px] font-medium text-ink-2" aria-label="iPhone でできること">
+              <li class="rounded-full bg-card-2 px-3 py-1.5 ring-1 ring-line">録音</li>
+              <li class="rounded-full bg-card-2 px-3 py-1.5 ring-1 ring-line">議事録と全文</li>
+              <li class="rounded-full bg-card-2 px-3 py-1.5 ring-1 ring-line">再生</li>
+              <li class="rounded-full bg-card-2 px-3 py-1.5 ring-1 ring-line">題名と話者の名前</li>
+              <li class="rounded-full bg-card-2 px-3 py-1.5 ring-1 ring-line">検索</li>
+            </ul>
+          </div>
+          <!-- iPhone の会議の画面（飾り。本物の画面の写真に替えるときは、この枠の中に picture を置く） -->
+          <div aria-hidden="true" class="mx-auto -mb-6 max-h-[27rem] w-[17.5rem] self-end overflow-hidden sm:-mb-8 md:mb-0 md:max-h-[30rem]">
+            <div class="rounded-t-[2.9rem] bg-[#0b0b0f] p-[0.55rem] pb-0 shadow-xl shadow-black/20 ring-1 ring-white/10">
+              <div class="rounded-t-[2.4rem] bg-canvas-2 px-3.5 pb-6 pt-3 text-left">
+                <div class="flex items-center justify-between px-2 text-[11px] font-semibold"><span class="tabular-nums">9:41</span><span class="h-[1.15rem] w-[4.6rem] rounded-full bg-[#0b0b0f]"></span><span class="flex items-center gap-1"><span class="h-2 w-3.5 rounded-[3px] border border-ink/50"></span></span></div>
+                <div class="mt-4 flex items-center justify-between">
+                  <span class="grid size-8 place-items-center rounded-full bg-card-2 ring-1 ring-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5"><path d="m12 4.5-5.5 5.5 5.5 5.5"/></svg></span>
+                  <span class="grid size-8 place-items-center rounded-full bg-card-2 text-[13px] font-bold leading-none ring-1 ring-line">⋯</span>
+                </div>
+                <p class="mt-4 text-[19px] font-bold leading-tight tracking-tight">プロダクト定例</p>
+                <p class="mt-1 flex items-center gap-1.5 text-[11px] text-ink-3"><svg class="size-3.5"><use href="#i-watch"/></svg>今日 10:00 ・ 47 分 ・ 3 人</p>
+                <div class="mt-3 grid grid-cols-2 rounded-full bg-ink/6 p-0.5 text-center text-[12px] font-semibold"><span class="rounded-full bg-card-2 py-1 shadow-sm">議事録</span><span class="py-1 text-ink-3">全文</span></div>
+                <div class="mt-3 rounded-[1.1rem] bg-card-2 p-3">
+                  <p class="text-[11px] font-semibold text-accent">要約</p>
+                  <p class="mt-1 text-[12px] leading-relaxed">リリース日を 10 月 21 日に決めた。告知は 3 日前に出し、デザインの見直しは今週で終える。</p>
+                </div>
+                <div class="mt-2.5 rounded-[1.1rem] bg-card-2 p-3">
+                  <p class="text-[11px] font-semibold text-accent">決まったこと</p>
+                  <p class="mt-1 flex items-start justify-between gap-2 text-[12px] leading-relaxed"><span>リリース日は 10 月 21 日</span><span class="mt-0.5 shrink-0 rounded-full bg-ink/6 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-ink-2">24:33</span></p>
+                </div>
+                <div class="mt-2.5 rounded-[1.1rem] bg-card-2 p-3">
+                  <p class="text-[11px] font-semibold text-accent">やること</p>
+                  <p class="mt-1.5 flex items-start gap-2 text-[12px] leading-relaxed"><span class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-mint text-white"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-2.5"><path d="m2.75 6.2 2.1 2.05L9.25 3.9"/></svg></span><span class="text-ink-3 line-through">デザインの見直しを終える</span></p>
+                  <p class="mt-1.5 flex items-start gap-2 text-[12px] leading-relaxed"><span class="mt-0.5 size-4 shrink-0 rounded-full border-[1.5px] border-ink-3"></span><span>告知の文面を用意する<span class="block text-[10px] text-ink-3">佐々木 ・ 期限 10/17（金）</span></span></p>
+                  <p class="mt-1.5 flex items-start gap-2 text-[12px] leading-relaxed"><span class="mt-0.5 size-4 shrink-0 rounded-full border-[1.5px] border-ink-3"></span><span>リリースの手順を確かめる<span class="block text-[10px] text-ink-3">田中 ・ 期限 10/20（月）</span></span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card flex flex-col p-6 sm:p-8 md:col-span-2" data-reveal style="--i:1">
+          <!-- Apple Watch の録音中の画面（飾り） -->
+          <div aria-hidden="true" class="mb-8 grid min-h-64 flex-1 place-items-center rounded-[1.25rem] bg-card-2 p-5 ring-1 ring-line">
+            <div class="relative">
+              <span class="absolute -right-[5px] top-[28%] h-9 w-[5px] rounded-r-[3px] bg-[#2a2a30]"></span>
+              <div class="rounded-[2.6rem] bg-[#0b0b0f] p-[0.5rem] shadow-xl shadow-black/25 ring-1 ring-white/10">
+                <div class="flex h-[12.5rem] w-[10.25rem] flex-col items-center rounded-[2.15rem] bg-black px-3 pb-3 pt-3 text-white">
+                  <span class="self-end pr-1.5 text-[11px] font-semibold tabular-nums text-white/90">10:24</span>
+                  <span class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ff4a3d]"><span class="size-1.5 rounded-full bg-[#ff4a3d] motion-safe:animate-pulse"></span>録音中</span>
+                  <span class="mt-1 text-[2.1rem] font-semibold leading-none tracking-tight tabular-nums">24<span class="text-white/40">:</span>33</span>
+                  <div class="meter mt-2 h-5! w-24 text-[#8c91fa]"><i style="--h:0.45;--d:0.0"></i><i style="--h:0.76;--d:0.37"></i><i style="--h:0.53;--d:0.74"></i><i style="--h:0.84;--d:0.11"></i><i style="--h:0.62;--d:0.48"></i><i style="--h:0.77;--d:0.85"></i><i style="--h:0.63;--d:0.22"></i><i style="--h:0.64;--d:0.59"></i><i style="--h:0.55;--d:0.96"></i><i style="--h:0.55;--d:0.33"></i><i style="--h:0.47;--d:0.7"></i><i style="--h:0.53;--d:0.07"></i><i style="--h:0.78;--d:0.29"></i><i style="--h:0.64;--d:0.66"></i><i style="--h:0.84;--d:0.03"></i><i style="--h:0.50;--d:0.4"></i></div>
+                  <span class="mt-auto inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#ff4a3d]/25 text-[13px] font-semibold text-[#ff6a5e]"><span class="size-2.5 rounded-[2px] bg-[#ff4a3d]"></span>止める</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="card-text mt-auto"><strong>Apple Watch だけで録る。</strong>録音・一覧・再生・削除が、Watch だけでできます。録った音声は、Watch からそのまま Minutes クラウドへ送ります。</p>
+        </article>
+
+        <article class="card flex flex-col p-6 sm:p-8 md:col-span-2" data-reveal>
+          <div aria-hidden="true" class="mb-8 flex min-h-40 flex-1 items-center justify-center gap-5 rounded-[1.25rem] bg-card-2 p-5 ring-1 ring-line">
+            <div class="flex size-[6.75rem] flex-col justify-between rounded-[1.5rem] bg-canvas p-3.5 shadow-lg shadow-black/10 ring-1 ring-line">
+              <img src="assets/apple-touch-icon.png" alt="" width="32" height="32" loading="lazy" class="size-8 rounded-[0.5rem]">
+              <div><p class="text-[13px] font-semibold leading-tight">録音を始める</p><p class="mt-0.5 text-[11px] text-ink-3">Minutes</p></div>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <span class="grid size-14 place-items-center rounded-full bg-rec/12"><span class="size-5 rounded-full bg-rec"></span></span>
+              <span class="text-[11px] font-medium text-ink-3">録音</span>
+            </div>
+          </div>
+          <p class="card-text mt-auto"><strong>すぐ録音を始める。</strong>iPhone のウィジェット・コントロールセンター・アクションボタン、Apple Watch の文字盤、Siri とショートカットから、すぐに録音を始められます。</p>
+        </article>
+
+        <article class="card flex flex-col p-6 sm:p-8 md:col-span-2" data-reveal style="--i:1">
+          <div aria-hidden="true" class="mb-8 flex min-h-40 flex-1 flex-col justify-center gap-1 rounded-[1.25rem] bg-card-2 p-3 text-[14px] ring-1 ring-line">
+            <div class="flex items-center gap-3 rounded-xl px-2 py-1.5"><span class="grid size-7 place-items-center rounded-full bg-accent/12 text-accent"><svg class="size-4"><use href="#i-watch"/></svg></span><span class="flex-1 font-medium">プロダクト定例</span><span class="text-[12px] tabular-nums text-ink-3">47 分</span></div>
+            <div class="flex items-center gap-3 rounded-xl px-2 py-1.5"><span class="grid size-7 place-items-center rounded-full bg-accent/12 text-accent"><svg class="size-4"><use href="#i-phone"/></svg></span><span class="flex-1 font-medium">リリース計画</span><span class="text-[12px] tabular-nums text-ink-3">32 分</span></div>
+            <div class="flex items-center gap-3 rounded-xl px-2 py-1.5"><span class="grid size-7 place-items-center rounded-full bg-ink/8 text-ink-2"><svg class="size-4"><use href="#i-mac"/></svg></span><span class="flex-1 font-medium">デザインの見直し</span><span class="text-[12px] tabular-nums text-ink-3">58 分</span></div>
+          </div>
+          <p class="card-text mt-auto"><strong>Mac とつながる。</strong>同じ Minutes アカウントでログインした Mac は、iPhone と Apple Watch の会議を一覧に取り込みます。Mac で同期を入れると、Mac の会議も iPhone で読めます。</p>
+        </article>
+
+        <article class="card flex flex-col p-6 sm:p-8 md:col-span-2" data-reveal style="--i:2">
+          <div aria-hidden="true" class="mb-8 flex min-h-40 flex-1 flex-col justify-center rounded-[1.25rem] bg-card-2 p-4 ring-1 ring-line">
+            <div class="flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-2"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M8.5 11.5a3.25 3.25 0 0 0 4.6 0l2.4-2.4a3.25 3.25 0 0 0-4.6-4.6l-.9.9"/><path d="M11.5 8.5a3.25 3.25 0 0 0-4.6 0l-2.4 2.4a3.25 3.25 0 0 0 4.6 4.6l.9-.9"/></svg>リンクで共有</span>
+              <span class="rounded-full bg-mint/12 px-2.5 py-0.5 text-[11px] font-semibold text-mint">30 日まで読めます</span>
+            </div>
+            <div class="mt-3 flex gap-1.5 text-[12px] font-semibold"><span class="rounded-full bg-accent px-3 py-1 text-white">要約だけ</span><span class="rounded-full bg-ink/6 px-3 py-1 text-ink-2">要約と全文</span></div>
+            <div class="mt-3 flex items-center justify-between rounded-lg bg-ink/6 px-3 py-1.5 text-[13px] font-medium"><span>コピー</span><span class="text-rec">取り消す</span></div>
+          </div>
+          <p class="card-text mt-auto"><strong>リンクで共有。</strong>議事録を、ブラウザで読めるリンクにできます。受け取った人は、アカウントなしで読めます。期限を選べて、いつでも取り消せます。</p>
+        </article>
+      </div>
+      <p class="phrase mt-8 text-center text-[13px] text-ink-3">画面は飾りで、会議と名前は架空です。録音・一覧・再生・削除は無料で、文字起こしと議事録には <a class="underline underline-offset-4 transition-colors hover:text-ink" href="#pricing">Minutes Pro</a> が要ります。</p>
+    </div>
+  </section>
+
+  <!-- 料金 -->
+  <section id="pricing" class="px-4 pt-28 sm:px-6 sm:pt-40" aria-labelledby="pricing-title">
+    <div class="mx-auto max-w-6xl">
+      <div class="mx-auto max-w-3xl text-center" data-reveal>
+        <p class="eyebrow">料金</p>
+        <h2 id="pricing-title" class="section-title mt-3"><span class="inline-block">無料で始める。</span><span class="inline-block">Pro で任せる。</span></h2>
+        <p class="lead mx-auto mt-5 max-w-2xl">Mac のアプリは、これまでどおり無料でオープンソースです。Minutes Pro にすると、API キーやほかのサービスのログインを用意しなくても、Minutes クラウドが文字起こしと議事録を作ります。</p>
+      </div>
+      <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-2">
+        <div class="card flex flex-col p-6 sm:p-10" data-reveal>
+          <h3 class="text-xl font-semibold tracking-tight">無料</h3>
+          <p class="mt-5 text-[3rem] font-bold leading-none tracking-tight">¥0</p>
+          <p class="mt-4 text-[15px] leading-relaxed text-ink-2">自分のキーやログインで議事録を作る。録音は、いつでも無料。</p>
+          <ul class="mt-8 space-y-3.5 text-[15px] leading-relaxed">
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Mac のアプリのすべて（録音・ライブ字幕・検索・書き出し）</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>自分の API キーやログインでの文字起こしと要約</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>この Mac の中での文字起こし</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>iPhone と Apple Watch での録音・一覧・再生・削除</span></li>
+          </ul>
+          <div class="mt-auto pt-10">
+            <a class="btn btn-secondary" href="https://github.com/pictors/minutes/releases/latest/download/Minutes.dmg">
+              <svg aria-hidden="true" class="size-[18px]"><use href="#i-download"/></svg>
+              Mac 用をダウンロード
+            </a>
+          </div>
+        </div>
+        <div class="card flex flex-col p-6 ring-2 ring-inset ring-accent/55 sm:p-10" data-reveal style="--i:1">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-xl font-semibold tracking-tight">Minutes Pro</h3>
+            <span class="rounded-full bg-accent/12 px-3 py-1 text-[12px] font-semibold text-accent">最初の 7 日間は無料</span>
+          </div>
+          <p class="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="text-[3rem] font-bold leading-none tracking-tight">¥1,980</span><span class="text-[15px] text-ink-2">/ 月（税込み）</span></p>
+          <p class="mt-4 text-[15px] leading-relaxed text-ink-2">年額は ¥19,800（税込み。月額の 10 か月分）。</p>
+          <ul class="mt-8 space-y-3.5 text-[15px] leading-relaxed">
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Minutes クラウドの文字起こしと議事録を、1 か月に 20 時間まで</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>iPhone・Apple Watch・Mac で、同じ Minutes アカウントで使える</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>API キーも、ほかのサービスのログインも要らない</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>議事録を、閲覧用のリンクで共有</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Mac の会議を iPhone でも読める同期</span></li>
+          </ul>
+          <div class="mt-auto pt-10">
+            <a class="btn btn-primary" href="https://apps.apple.com/jp/app/id6839002031">
+              <svg aria-hidden="true" class="size-[18px]"><use href="#i-phone"/></svg>
+              App Store で入手
+            </a>
+            <p class="mt-4 text-[13px] leading-relaxed text-ink-3">試用のあいだに使えるのは、合計 3 時間までです。</p>
+          </div>
+        </div>
+      </div>
+      <ul class="mt-12 grid gap-x-10 gap-y-4 text-[14px] leading-relaxed text-ink-2 sm:grid-cols-2" data-reveal>
+        <li>契約は、iPhone のアプリの中で行います（App 内課金）。Mac では、同じ Minutes アカウントでログインすると使えます。</li>
+        <li>いまは、日本の App Store だけで販売しています。</li>
+        <li>月 20 時間は、契約した日から 1 か月ごとに数えます。上限に達すると、次の区切りまで、Minutes クラウドの文字起こしと議事録は作れません（録音はできます）。</li>
+        <li>要約を作れるのは、1 つの会議につき、最初の要約を含めて 3 回までです。</li>
+        <li>文字起こしは ElevenLabs Scribe v2、要約は Anthropic の Claude Opus 5.5 で作ります。</li>
+        <li>解約と自動更新の変更は、App Store のサブスクリプションの管理からできます。くわしい条件は、<a class="underline underline-offset-4 transition-colors hover:text-ink" href="terms/">利用規約</a>と<a class="underline underline-offset-4 transition-colors hover:text-ink" href="tokushoho/">特定商取引法に基づく表記</a>にあります。</li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 送信先 -->
   <section id="privacy" class="px-4 pt-28 sm:px-6 sm:pt-40" aria-labelledby="privacy-title">
     <div class="mx-auto max-w-6xl">
       <div class="mx-auto max-w-3xl text-center" data-reveal>
         <p class="eyebrow">送信先</p>
         <h2 id="privacy-title" class="section-title mt-3"><span class="inline-block">どこへ送るかは、</span><span class="inline-block">会議ごとに決める。</span></h2>
-        <p class="lead mx-auto mt-5 max-w-2xl">会議ごとに「クラウド OK」か「ローカルのみ」を選べます。音声と議事録は、この Mac に保存します。</p>
+        <p class="lead mx-auto mt-5 max-w-2xl">Mac では、会議ごとに「クラウド OK」か「ローカルのみ」を選べます。Mac の音声と議事録は、その Mac に保存します。iPhone と Apple Watch で録った会議は、Minutes クラウドへ送ります。</p>
       </div>
       <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-2">
         <div class="card p-6 sm:p-10" data-reveal>
@@ -284,8 +458,8 @@
             <div><h3 class="text-xl font-semibold tracking-tight">クラウド OK</h3><p class="text-[14px] text-ink-2">選んだサービスへ送る</p></div>
           </div>
           <dl class="mt-8 divide-y divide-line">
-            <div class="pb-5"><dt class="text-[13px] font-semibold text-ink-3">録音した音声</dt><dd class="mt-1.5 text-[15px] leading-relaxed">会議のあと、選んだ文字起こしのサービス（ElevenLabs / OpenAI）へ送ります。精度を上げるため、参加者の名前と用語も送ります。</dd></div>
-            <div class="py-5"><dt class="text-[13px] font-semibold text-ink-3">文字起こし・会議名・参加者</dt><dd class="mt-1.5 text-[15px] leading-relaxed">選んだ要約の手段へ送ります（Codex は OpenAI、Claude Code と Anthropic API は Anthropic）。</dd></div>
+            <div class="pb-5"><dt class="text-[13px] font-semibold text-ink-3">録音した音声</dt><dd class="mt-1.5 text-[15px] leading-relaxed">会議のあと、選んだ文字起こしのサービス（ElevenLabs / OpenAI / Minutes クラウド）へ送ります。精度を上げるため、参加者の名前と用語も送ります。</dd></div>
+            <div class="py-5"><dt class="text-[13px] font-semibold text-ink-3">文字起こし・会議名・参加者</dt><dd class="mt-1.5 text-[15px] leading-relaxed">選んだ要約の手段へ送ります（Codex は OpenAI、Claude Code と Anthropic API は Anthropic、Minutes クラウドは Minutes のサーバー）。</dd></div>
             <div class="pt-5"><dt class="text-[13px] font-semibold text-ink-3">書き出し・同期</dt><dd class="mt-1.5 text-[15px] leading-relaxed">選んだフォルダへコピーします。</dd></div>
           </dl>
         </div>
@@ -300,16 +474,31 @@
             <div class="pt-5"><dt class="text-[13px] font-semibold text-ink-3">書き出し・同期</dt><dd class="mt-1.5 text-[15px] leading-relaxed">しません。</dd></div>
           </dl>
         </div>
+        <div class="card p-6 sm:p-10 md:col-span-2" data-reveal>
+          <div class="flex items-center gap-4">
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet/12 text-violet"><svg aria-hidden="true" class="size-6"><use href="#i-phone"/></svg></span>
+            <div><h3 class="text-xl font-semibold tracking-tight">Minutes クラウド</h3><p class="text-[14px] text-ink-2">iPhone と Apple Watch の会議と、Mac で「Minutes クラウドに任せる」を選んだ会議</p></div>
+          </div>
+          <dl class="mt-8 grid gap-x-12 md:grid-cols-2">
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">送るもの</dt><dd class="mt-1.5 text-[15px] leading-relaxed">会議の音声、会議の名前と日時。Mac の会議では、会議の言語、参加者の名前と用語も送ります。Mac の「ローカルのみ」の会議は送りません。</dd></div>
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">音声を置く場所と期間</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Pictors Inc. が運営する Minutes のサーバー（Cloudflare）に置き、30 日たつと自動で消します。日本の外に保存されることがあります。</dd></div>
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">文字起こしと要約を頼む先</dt><dd class="mt-1.5 text-[15px] leading-relaxed">文字起こしは ElevenLabs、要約は Anthropic に頼みます。どちらも海外の事業者です。送った先での扱いは、それぞれの規約によります。</dd></div>
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">文字起こしと議事録</dt><dd class="mt-1.5 text-[15px] leading-relaxed">iPhone と Mac で読めるように、サーバーに保存します。音声が消えたあとも残ります。</dd></div>
+            <div class="border-b border-line py-5 md:border-b-0 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">Mac の会議の同期</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Mac の設定で入れたときだけ、その Mac の会議の文字起こしと議事録をサーバーに置きます（自分のキーで作ったものも含みます）。音声と、ローカルのみの会議は送りません。</dd></div>
+            <div class="pt-5 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">消すとき</dt><dd class="mt-1.5 text-[15px] leading-relaxed">iPhone と Apple Watch の会議は、アプリからいつでも消せます。アカウントを消すと、音声・文字起こし・議事録もサーバーから消えます。</dd></div>
+          </dl>
+        </div>
       </div>
       <ul class="mt-14 grid gap-x-10 gap-y-5 text-[15px] leading-relaxed text-ink-2 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
-        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>ライブ字幕は、いつもこの Mac の中で作ります。</span></li>
+        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Mac のライブ字幕は、いつもその Mac の中で作ります。</span></li>
         <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>利用状況の送信（テレメトリ）はしません。このページも解析のスクリプトを読み込みません。</span></li>
-        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>API キーは Keychain に保存します。</span></li>
-        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>新しい版の確認のため、1 日に 1 回 GitHub から更新の情報を読みます（設定で止められます）。</span></li>
+        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>API キーと、Minutes アカウントのログインの印は、Keychain に保存します。</span></li>
+        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Mac のアプリは、新しい版の確認のため、1 日に 1 回 GitHub から更新の情報を読みます（設定で止められます）。</span></li>
         <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>初めて使うときに、macOS の音声認識モデル（Apple）と、話者分離のモデル（Hugging Face）をダウンロードします。</span></li>
-        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>音声は既定で 30 日後に削除します（書き出しが済んだ会議だけ）。文字起こしと議事録は残ります。</span></li>
+        <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Mac に保存した音声は、既定で 30 日後に削除します（書き出しが済んだ会議だけ）。文字起こしと議事録は残ります。</span></li>
       </ul>
-      <p class="mt-12 flex gap-3 rounded-3xl border border-line p-6 text-[15px] leading-relaxed text-ink-2 sm:p-7" data-reveal>
+      <p class="phrase mt-12 text-center text-[15px] text-ink-2" data-reveal>Minutes クラウドでの扱いは、<a class="underline underline-offset-4 transition-colors hover:text-ink" href="privacy/">プライバシーポリシー</a>に書いています。</p>
+      <p class="mt-8 flex gap-3 rounded-3xl border border-line p-6 text-[15px] leading-relaxed text-ink-2 sm:p-7" data-reveal>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-rec"><circle cx="10" cy="10" r="7.25"/><path d="M10 6.25v4.5M10 13.6v.01"/></svg>
         <span>録音することを参加者に伝え、必要な同意を得るのは、Minutes を使う人の責任です。法律と、所属する組織のルールに従ってください。参加者に知らせる文面は、アプリからいつでもコピーできます。</span>
       </p>
@@ -323,7 +512,7 @@
         <p class="eyebrow">はじめる前に</p>
         <h2 id="requirements-title" class="section-title mt-3">使うのに必要なもの</h2>
       </div>
-      <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-3">
+      <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-2">
         <div class="card p-7 sm:p-9" data-reveal>
           <span class="grid size-12 place-items-center rounded-2xl bg-card-2 text-ink ring-1 ring-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-6"><rect x="4.5" y="5" width="15" height="10.5" rx="1.75"/><path d="M2.5 18.5h19"/></svg></span>
           <h3 class="mt-6 text-xl font-semibold tracking-tight">Mac</h3>
@@ -335,8 +524,9 @@
         </div>
         <div class="card p-7 sm:p-9" data-reveal style="--i:1">
           <span class="grid size-12 place-items-center rounded-2xl bg-card-2 text-accent ring-1 ring-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" class="size-6"><path d="M4 10.5v3M7.5 8v8M11 5v14M14.5 8.5v7M18 10v4M21 11.25v1.5"/></svg></span>
-          <h3 class="mt-6 text-xl font-semibold tracking-tight">文字起こし（どれか 1 つ）</h3>
+          <h3 class="mt-6 text-xl font-semibold tracking-tight">Mac の文字起こし（どれか 1 つ）</h3>
           <ul class="mt-3 space-y-2 text-[15px] leading-relaxed text-ink-2">
+            <li>Minutes クラウド（Minutes Pro・キー不要）</li>
             <li>ElevenLabs Scribe v2（おすすめ・API キー）</li>
             <li>OpenAI（API キー）</li>
             <li>この Mac の中（キー不要・精度は下がる）</li>
@@ -344,29 +534,40 @@
         </div>
         <div class="card p-7 sm:p-9" data-reveal style="--i:2">
           <span class="grid size-12 place-items-center rounded-2xl bg-card-2 text-violet ring-1 ring-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" class="size-6"><path d="M10.5 3.75 12.1 8.4l4.65 1.6-4.65 1.6-1.6 4.65-1.6-4.65L4.25 10l4.65-1.6Z"/><path d="m17.75 14.5.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg></span>
-          <h3 class="mt-6 text-xl font-semibold tracking-tight">要約（どれか 1 つ）</h3>
+          <h3 class="mt-6 text-xl font-semibold tracking-tight">Mac の要約（どれか 1 つ）</h3>
           <ul class="mt-3 space-y-2 text-[15px] leading-relaxed text-ink-2">
+            <li>Minutes クラウド（文字起こしと一緒に任せる）</li>
             <li>Codex（ChatGPT のログイン）</li>
             <li>Claude Code（Claude のログイン）</li>
             <li>Anthropic API（API キー）</li>
             <li>要約しない</li>
           </ul>
         </div>
+        <div class="card p-7 sm:p-9" data-reveal style="--i:3">
+          <span class="grid size-12 place-items-center rounded-2xl bg-card-2 text-ink ring-1 ring-line"><svg aria-hidden="true" class="size-6"><use href="#i-phone"/></svg></span>
+          <h3 class="mt-6 text-xl font-semibold tracking-tight">iPhone と Apple Watch</h3>
+          <ul class="mt-3 space-y-2 text-[15px] leading-relaxed text-ink-2">
+            <li>iOS 26 以降の iPhone</li>
+            <li>watchOS 26 以降の Apple Watch（なくても使えます）</li>
+            <li>Minutes アカウント（Apple でサインイン、またはメールに届くコード）</li>
+            <li>文字起こしと議事録には Minutes Pro</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 待機リスト -->
-  <section id="waitlist" class="px-4 pt-28 sm:px-6 sm:pt-40" aria-labelledby="waitlist-title">
+  <!-- Minutes Pro の案内 -->
+  <section id="start" class="px-4 pt-28 sm:px-6 sm:pt-40" aria-labelledby="start-title">
     <div class="night mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] px-6 py-16 text-center sm:px-12 sm:py-24" data-reveal>
-      <p class="eyebrow text-[#a9adff]">待機リスト</p>
-      <h2 id="waitlist-title" class="section-title mt-3 text-white"><span class="inline-block">キーなしで使える版を、</span><span class="inline-block">準備しています。</span></h2>
-      <p class="lead mx-auto mt-5 max-w-2xl text-white/65">API キーやログインを用意しなくても、文字起こしと要約まで使える有料の版を考えています。関心があれば、待機リストに登録してください。準備ができたらお知らせします。</p>
-      <a class="btn btn-light mt-10" href="https://tally.so/r/VLkxNN" target="_blank" rel="noopener">
-        待機リストに登録する
+      <p class="eyebrow text-[#a9adff]">Minutes Pro</p>
+      <h2 id="start-title" class="section-title mt-3 text-white"><span class="inline-block">最初の 7 日間は、</span><span class="inline-block">無料で試せます。</span></h2>
+      <p class="lead mx-auto mt-5 max-w-2xl text-white/65">iPhone のアプリから Minutes Pro を始めると、iPhone・Apple Watch・Mac の会議を、Minutes クラウドで議事録にできます。試用のあいだに使えるのは、合計 3 時間までです。</p>
+      <a class="btn btn-light mt-10" href="https://apps.apple.com/jp/app/id6839002031">
+        App Store で入手
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4"><path d="M6.5 13.5l7-7"/><path d="M7.5 6.5h6v6"/></svg>
       </a>
-      <p class="phrase mx-auto mt-5 max-w-md text-[13px] leading-relaxed text-white/45">登録は外部のフォームで受け付けます。メールアドレスは、この版の案内のためだけに使います。</p>
+      <p class="phrase mx-auto mt-5 max-w-md text-[13px] leading-relaxed text-white/45">月額 1,980 円・年額 19,800 円（税込み）。いまは、日本の App Store だけで販売しています。</p>
     </div>
   </section>
 
@@ -376,8 +577,8 @@
       <span class="mx-auto grid size-16 place-items-center rounded-[1.25rem] bg-ink text-canvas shadow-lg shadow-black/15">
         <svg aria-hidden="true" class="size-9"><use href="#i-github"/></svg>
       </span>
-      <h2 id="oss-title" class="section-title mt-8"><span class="inline-block">ソースコードは、</span><span class="inline-block">すべて公開しています。</span></h2>
-      <p class="lead mx-auto mt-5 max-w-2xl">アプリと CLI のソースコードは Apache License 2.0 で公開しています。不具合の報告や改善の提案は GitHub で受け付けます。</p>
+      <h2 id="oss-title" class="section-title mt-8"><span class="inline-block">アプリのソースコードは、</span><span class="inline-block">すべて公開しています。</span></h2>
+      <p class="lead mx-auto mt-5 max-w-2xl">Mac・iPhone・Apple Watch のアプリと CLI のソースコードは、Apache License 2.0 で公開しています（Minutes クラウドのサーバーは公開していません）。不具合の報告や改善の提案は GitHub で受け付けます。</p>
       <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
         <a class="btn btn-primary" href="https://github.com/pictors/minutes">
           <svg aria-hidden="true" class="size-[18px]"><use href="#i-github"/></svg>
@@ -412,6 +613,10 @@
       </a>
       <a class="transition-colors hover:text-ink" href="https://github.com/pictors/minutes/blob/main/LICENSE">ライセンス</a>
       <a class="transition-colors hover:text-ink" href="https://github.com/pictors/minutes/blob/main/SECURITY.md">セキュリティ</a>
+      <a class="transition-colors hover:text-ink" href="https://apps.apple.com/jp/app/id6839002031">App Store</a>
+      <a class="transition-colors hover:text-ink" href="terms/">利用規約</a>
+      <a class="transition-colors hover:text-ink" href="privacy/">プライバシーポリシー</a>
+      <a class="transition-colors hover:text-ink" href="tokushoho/">特定商取引法に基づく表記</a>
       <a class="transition-colors hover:text-ink" href="en/" hreflang="en" lang="en">English</a>
     </nav>
   </div>
