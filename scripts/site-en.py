@@ -49,7 +49,6 @@ rep('>Minutes は、会議を録音して、話者付きの文字起こし・要
     '>Minutes records your meetings and writes the minutes: a transcript with speakers, a summary, decisions, and action items. Record online meetings on your Mac, and in-person meetings on iPhone and Apple Watch.</p>')
 # 最初の画面と料金の 2 か所（字下げが違うだけ）
 rep('          Mac 用をダウンロード\n', '          Download for Mac\n', 2)
-rep('          iPhone・Apple Watch 用\n', '          iPhone and Apple Watch\n')
 rep('>Mac のアプリは無料・オープンソース（macOS 26 以降・Apple Silicon） ・ iPhone と Apple Watch は App Store から（iOS 26・watchOS 26 以降）</p>',
     '>The Mac app is free and open source (macOS 26 or later, Apple Silicon) · iPhone and Apple Watch apps are on the App Store in Japan (iOS 26, watchOS 26 or later) · Japanese interface</p>')
 rep('alt="Minutes のウィンドウ。左に会議の一覧、右に要約・決定事項・アクション・話者付きの文字起こし。"',
@@ -150,8 +149,10 @@ rep('<span>iPhone・Apple Watch・Mac で、同じ Minutes アカウントで使
 rep('<span>API キーも、ほかのサービスのログインも要らない</span>', '<span>No API keys or other sign-ins needed</span>')
 rep('<span>議事録を、閲覧用のリンクで共有</span>', '<span>Share minutes with a view-only link</span>')
 rep('<span>Mac の会議を iPhone でも読める同期</span>', '<span>Sync, so you can read your Mac’s meetings on your iPhone</span>')
-# 料金と Minutes Pro の案内の 2 か所（字下げが違うだけ）
-rep('        App Store で入手\n', '        Get the app on the App Store\n', 2)
+# App Store のバッジ（最初の画面・料金・Minutes Pro の案内の 3 か所）は、英語のバッジに替える
+rep('src="../assets/app-store-badge-ja.svg" alt="App Store からダウンロード" width="131"', 'src="../assets/app-store-badge-en.svg" alt="Download on the App Store" width="144"', 3)
+rep('<!-- App Store のバッジ（Apple の公式のアートワーク。変えない・動かさない。高さ 40px 以上、周りの余白は高さの 4 分の 1 以上） -->',
+    '<!-- App Store badge (Apple’s official artwork: do not modify or animate; at least 40px tall, with clear space of at least a quarter of its height) -->')
 rep('>試用のあいだに使えるのは、合計 3 時間までです。</p>', '>During the trial, you can use up to 3 hours in total.</p>')
 rep('<li>契約は、iPhone のアプリの中で行います（App 内課金）。Mac では、同じ Minutes アカウントでログインすると使えます。</li>',
     '<li>You subscribe inside the iPhone app (in-app purchase). On your Mac, sign in to the same Minutes account to use it.</li>')
@@ -264,6 +265,8 @@ rep('href="terms/">利用規約</a>', 'href="terms/">Terms of Use (Japanese)</a>
 rep('href="privacy/">プライバシーポリシー</a>', 'href="privacy/">Privacy Policy (Japanese)</a>')
 rep('href="tokushoho/">特定商取引法に基づく表記</a>', 'href="tokushoho/">Specified Commercial Transactions Act (Japanese)</a>')
 rep('href="en/" hreflang="en" lang="en">English</a>', 'href="../" hreflang="ja" lang="ja">日本語</a>')
+rep('>Apple、Apple のロゴ、Apple Watch、iPhone、Mac、macOS、Siri、watchOS は、米国およびその他の国で登録された Apple Inc. の商標です。App Store は、米国およびその他の国で登録された Apple Inc. のサービスマークです。IOS は、米国およびその他の国における Cisco の商標または登録商標であり、ライセンス承諾を受けて使用されています。そのほかの製品名・会社名は、それぞれの会社の商標である場合があります。</p>',
+    '>Apple, the Apple logo, Apple Watch, iPhone, Mac, macOS, Siri, and watchOS are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc., registered in the U.S. and other countries. IOS is a trademark or registered trademark of Cisco in the U.S. and other countries and is used under license. Other product and company names mentioned herein may be trademarks of their respective companies.</p>')
 # 利用規約などのページは日本語だけなので、英語のページからは 1 つ上を指す
 for page in ('terms', 'privacy', 'tokushoho'):
     s = s.replace(f'href="{page}/"', f'href="../{page}/"')
