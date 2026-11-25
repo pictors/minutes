@@ -261,14 +261,16 @@ rep('TRADEMARKS.md">名前とロゴ</a>', 'TRADEMARKS.md">Trademarks</a>')
 
 # フッター
 rep('aria-label="フッター"', 'aria-label="Footer"')
-rep('href="terms/">利用規約</a>', 'href="terms/">Terms of Use (Japanese)</a>')
-rep('href="privacy/">プライバシーポリシー</a>', 'href="privacy/">Privacy Policy (Japanese)</a>')
-rep('href="tokushoho/">特定商取引法に基づく表記</a>', 'href="tokushoho/">Specified Commercial Transactions Act (Japanese)</a>')
+# サポート・規約などのページは日本語だけ（hreflang="ja"）。フッターが 1 行に収まるよう、名前は短くする
+rep('href="support/">サポート</a>', 'href="support/" hreflang="ja">Support</a>')
+rep('href="terms/">利用規約</a>', 'href="terms/" hreflang="ja">Terms</a>')
+rep('href="privacy/">プライバシーポリシー</a>', 'href="privacy/" hreflang="ja">Privacy</a>')
+rep('href="tokushoho/">特定商取引法に基づく表記</a>', 'href="tokushoho/" hreflang="ja">Commercial Disclosure</a>')
 rep('href="en/" hreflang="en" lang="en">English</a>', 'href="../" hreflang="ja" lang="ja">日本語</a>')
 rep('>Apple、Apple のロゴ、Apple Watch、iPhone、Mac、macOS、Siri、watchOS は、米国およびその他の国で登録された Apple Inc. の商標です。App Store は、米国およびその他の国で登録された Apple Inc. のサービスマークです。IOS は、米国およびその他の国における Cisco の商標または登録商標であり、ライセンス承諾を受けて使用されています。そのほかの製品名・会社名は、それぞれの会社の商標である場合があります。</p>',
     '>Apple, the Apple logo, Apple Watch, iPhone, Mac, macOS, Siri, and watchOS are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc., registered in the U.S. and other countries. IOS is a trademark or registered trademark of Cisco in the U.S. and other countries and is used under license. Other product and company names mentioned herein may be trademarks of their respective companies.</p>')
 # 利用規約などのページは日本語だけなので、英語のページからは 1 つ上を指す
-for page in ('terms', 'privacy', 'tokushoho'):
+for page in ('support', 'terms', 'privacy', 'tokushoho'):
     s = s.replace(f'href="{page}/"', f'href="../{page}/"')
 
 # スクリプトのコメント
