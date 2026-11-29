@@ -26,8 +26,40 @@ enum ICloudMode {
         #if DEBUG
         if let fake = fakeDirectory { return FolderICloudSink(root: fake) }
         #endif
-        return isAvailable ? ICloudRecordingWriter() : nil
+        // CloudKit のコンテナは、iCloud 行きの録音を初めて送るときに作る（起動のたびには作らない。
+        // iCloud を使わない人のアプリは CloudKit に触らない。印と署名が食い違うビルドでも、使わない人の起動は落ちない）
+        return isAvailable ? LazyICloudSink { ICloudRecordingWriter() } : nil
     }
+}
+
+/// 初めて使うときに、中身の口を作る。
+final class LazyICloudSink: ICloudRecordingSink, @unchecked Sendable {
+    private let make: @Sendable () -> any ICloudRecordingSink
+    private let lock = NSLock()
+    private var made: (any ICloudRecordingSink)?
+
+    init(_ make: @escaping @Sendable () -> any ICloudRecordingSink) { self.make = make }
+
+    private var sink: any ICloudRecordingSink {
+        lock.withLock {
+            if let made { return made }
+            let created = make()
+            made = created
+            return created
+        }
+    }
+
+    func ensureZone() async throws { try await sink.ensureZone() }
+    func begin(clientID: String, source: String, startedAt: Date, title: String?) async throws {
+        try await sink.begin(clientID: clientID, source: source, startedAt: startedAt, title: title)
+    }
+    func savePart(_ part: ICloudRecording.Part, of clientID: String, file: URL) async throws { try await sink.savePart(part, of: clientID, file: file) }
+    func finish(clientID: String, durationSeconds: Double, parts: [ICloudRecording.Part], runs: String?) async throws {
+        try await sink.finish(clientID: clientID, durationSeconds: durationSeconds, parts: parts, runs: runs)
+    }
+    func recording(clientID: String) async throws -> ICloudRecording? { try await sink.recording(clientID: clientID) }
+    func deleteParts(_ parts: [ICloudRecording.Part], of clientID: String) async throws { try await sink.deleteParts(parts, of: clientID) }
+    func delete(clientID: String) async throws { try await sink.delete(clientID: clientID) }
 }
 
 /// iCloud 行きの録音（`MinutesCloudUpload.isICloud`）を、利用者の iCloud へ送る（iPhone と Watch で共通。SPEC §4.6）。

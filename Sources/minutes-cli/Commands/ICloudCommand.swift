@@ -56,7 +56,9 @@ enum ICloudCommand {
                 }
             }
             if !parsed.has("unfinished") {
-                try await writer.finish(clientID: clientID, durationSeconds: 0, parts: parts, runs: nil)
+                // 端末の送る側と同じ欄をすべて書く（走ごとの開始・長さ・バイト数）
+                let runs = (0..<runCount).map { #"{"index":\#($0),"startedAt":"\#(ISO8601DateFormatter().string(from: Date()))","durationSeconds":0,"bytes":\#(data.count)}"# }
+                try await writer.finish(clientID: clientID, durationSeconds: 0, parts: parts, runs: "[" + runs.joined(separator: ",") + "]")
             }
             Console.out(String(format: "put %@（区切り %d、%d bytes、%.1f 秒）%@", clientID, parts.count, data.count * runCount,
                                Date().timeIntervalSince(started), parsed.has("unfinished") ? " 終わりの印なし" : ""))
