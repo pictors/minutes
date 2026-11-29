@@ -38,6 +38,7 @@ rep('href="#mobile">iPhone・Watch</a>', 'href="#mobile">iPhone &amp; Watch</a>'
 rep('href="#pricing">料金</a>', 'href="#pricing">Pricing</a>')
 rep('href="#privacy">送信先</a>', 'href="#privacy">Privacy</a>')
 rep('aria-label="GitHub のリポジトリ"', 'aria-label="GitHub repository"')
+rep('aria-label="Minutes の X"', 'aria-label="Minutes on X"')
 rep('href="en/" hreflang="en" lang="en">EN</a>', 'href="../" hreflang="ja" lang="ja">JA</a>')
 rep('Minutes.dmg">ダウンロード</a>', 'Minutes.dmg">Download</a>')
 
