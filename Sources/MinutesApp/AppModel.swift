@@ -146,6 +146,8 @@ final class AppModel {
     @ObservationIgnored private var iCloudPullRunning = false
     @ObservationIgnored private var nextICloudPullAt: Date?
     @ObservationIgnored private var lastICloudPull: Date?
+    /// メニューから頼まれた（取り込みが終わったら、結果を少しのあいだ出す）
+    @ObservationIgnored private var iCloudNoticeRequested = false
     @ObservationIgnored private lazy var iCloudSource = CloudKitRecordingSource()
     /// 設定の画面に出す、iCloud の取り込みの状態（最後の結果か、使えない理由）
     private(set) var iCloudImportStatus: String?
@@ -888,8 +890,11 @@ final class AppModel {
     func pullICloudMeetings(_ trigger: CloudPullTrigger = .scheduled) {
         guard let store, settings.importFromICloud, let source = iCloudSource else { return }
         // メニューから頼まれたとき、Minutes にログインしていなければ、結果はここから出す（ログインしていればサーバーの取り込みが出す）
-        let showsNotice = trigger == .menu && minutesCloudEmail == nil && cloudPullNotice == nil
-        if showsNotice { cloudPullNotice = CloudPullNotice(text: "iPhone・Watch の録音を確認中…", busy: true) }
+        // （取り込みの途中に頼まれたときは、いまの取り込みが終わったところで結果を出す）
+        if trigger == .menu, minutesCloudEmail == nil {
+            iCloudNoticeRequested = true
+            if cloudPullNotice == nil { cloudPullNotice = CloudPullNotice(text: "iPhone・Watch の録音を確認中…", busy: true) }
+        }
         guard !iCloudPullRunning else { return }
         // 前に出すたびに iCloud へ聞かない（見回りと頼まれた取り込みは、すぐに行う）
         if trigger == .activation, let last = lastICloudPull, Date().timeIntervalSince(last) < CloudMeetingImport.activeInterval { return }
@@ -903,7 +908,8 @@ final class AppModel {
             defer {
                 nextICloudPullAt = Date().addingTimeInterval((pulled?.pending ?? 0) > 0 ? CloudMeetingImport.activeInterval : CloudMeetingImport.idleInterval)
                 iCloudPullRunning = false
-                if showsNotice {
+                if iCloudNoticeRequested {
+                    iCloudNoticeRequested = false
                     let notice = CloudPullNotice(text: iCloudImportStatus ?? "新しい録音はありません", busy: false)
                     cloudPullNotice = notice
                     Task {
