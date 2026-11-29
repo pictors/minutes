@@ -88,6 +88,15 @@ enum Formatting {
     /// 一覧と詳細に出す状態（空なら出さない）。ピルに入る短い語だけを返す（理由は statusDetail）
     static func status(_ item: MeetingItem, recordingClientId: String?) -> String {
         if item.id == recordingClientId { return "録音中" }
+        // iCloud で Mac に届ける録音（SPEC §4.6）。議事録は Mac にできるので、ここには届いたかどうかだけを出す
+        if let local = item.local, local.isICloud, item.server == nil {
+            if !local.completed {
+                if local.lastError != nil { return "送れていません" }
+                return local.stopped ? "iCloud に送っています" : "録音中"
+            }
+            if local.iCloudReceivedAt != nil { return "Mac が受け取りました" }
+            return local.iCloudAudioPurged == true ? "この端末に保存" : "Mac を待っています"
+        }
         if let local = item.local, !local.completed {
             if local.lastError != nil { return "送れていません" }
             if !CloudEnvironment.uploadsAllowed { return "この端末に保存" }
@@ -108,6 +117,12 @@ enum Formatting {
     /// 状態の理由・補足（ピルには入れず、会議の画面のカードに出す。なければ nil）
     static func statusDetail(_ item: MeetingItem, recordingClientId: String?) -> String? {
         if item.id == recordingClientId { return nil }
+        if let local = item.local, local.isICloud, item.server == nil {
+            if !local.completed { return local.lastError }
+            if local.iCloudReceivedAt != nil { return "議事録は Mac の Minutes にあります" }
+            if local.iCloudAudioPurged == true { return "Mac に届かないまま 30 日がたったので、iCloud の音声を消しました。音声を書き出して、Mac の Minutes に取り込めます" }
+            return "Mac の Minutes を開くと、議事録になります（Mac の 設定 > 録音 で、iCloud からの取り込みを入れておきます）"
+        }
         if let local = item.local, !local.completed {
             if let error = local.lastError { return error }
             if !CloudEnvironment.uploadsAllowed { return "シミュレータからは本番に送りません" }

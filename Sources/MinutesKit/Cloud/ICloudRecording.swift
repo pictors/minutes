@@ -107,9 +107,20 @@ public enum ICloudSchema {
     }
 }
 
+/// 録音を iCloud に置く口（端末の送る側が使う）。実物は `ICloudRecordingWriter`、開発の確かめではフォルダに書く偽物に差し替える。
+public protocol ICloudRecordingSink: Sendable {
+    func ensureZone() async throws
+    func begin(clientID: String, source: String, startedAt: Date, title: String?) async throws
+    func savePart(_ part: ICloudRecording.Part, of clientID: String, file: URL) async throws
+    func finish(clientID: String, durationSeconds: Double, parts: [ICloudRecording.Part], runs: String?) async throws
+    func recording(clientID: String) async throws -> ICloudRecording?
+    func deleteParts(_ parts: [ICloudRecording.Part], of clientID: String) async throws
+    func delete(clientID: String) async throws
+}
+
 /// 録音を iCloud に書く側（iPhone・Apple Watch。Mac の確かめ用の CLI も使う）。iCloud の entitlements があるときだけ作る。
 /// どの保存も、同じ名前のレコードを上書きする（送り直しても重複しない）。誤りは CloudKit のもの（CKError）をそのまま投げる。
-public final class ICloudRecordingWriter: @unchecked Sendable {
+public final class ICloudRecordingWriter: ICloudRecordingSink, @unchecked Sendable {
     private let container: CKContainer
     private let database: CKDatabase
 
@@ -150,7 +161,7 @@ public final class ICloudRecordingWriter: @unchecked Sendable {
     }
 
     /// 録音が終わり、区切りをすべて置いた: 終わりの印と区切りの一覧を書く。Mac はこれが付いてから取り込む。
-    public func finish(clientID: String, durationSeconds: Double, parts: [ICloudRecording.Part], runs: String? = nil) async throws {
+    public func finish(clientID: String, durationSeconds: Double, parts: [ICloudRecording.Part], runs: String?) async throws {
         let record = CKRecord(recordType: ICloudSchema.recordingType, recordID: recordingID(clientID))
         record["durationSeconds"] = durationSeconds as NSNumber
         record["parts"] = String(decoding: try JSONEncoder().encode(parts), as: UTF8.self) as NSString

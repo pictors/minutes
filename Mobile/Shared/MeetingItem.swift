@@ -14,6 +14,8 @@ struct MeetingItem: Identifiable, Equatable {
     var startedAt: Date { server?.startedAt ?? local?.startedAt ?? server?.createdAt ?? .distantPast }
     var durationSeconds: Double? { server?.durationSeconds ?? local?.durationSeconds }
     var isDone: Bool { server?.status == "done" }
+    /// iCloud で Mac に届ける録音（サーバーには上がらない。議事録は Mac にできる。SPEC §4.6）
+    var isICloud: Bool { server == nil && local?.isICloud == true }
     /// 同期を入れた Mac が上げた会議（音声はない。消すのは Mac。P7）
     var isMacMeeting: Bool { server?.isSyncedMeeting == true }
     /// 題名を直せる（サーバーにある会議。iPhone・Watch の会議も Mac の会議も。直したものは Mac にも届く。P7）

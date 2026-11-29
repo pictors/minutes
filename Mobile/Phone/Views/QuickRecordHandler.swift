@@ -31,7 +31,7 @@ struct QuickRecordHandler: ViewModifier {
                 if QuickRecord.isRecordURL(url) { QuickRecord.shared.request() }
             }
             .sheet(isPresented: $showingNotice, onDismiss: noticeDismissed) {
-                RecordingNoticeView {
+                RecordingNoticeView(iCloud: model.sendsToICloud) {
                     model.noticeAccepted = true
                     noticeAccepted = true
                     showingNotice = false
@@ -51,7 +51,7 @@ struct QuickRecordHandler: ViewModifier {
 
     private func take() {
         guard scenePhase == .active, QuickRecord.shared.take() else { return }
-        guard model.isSignedIn else { return }
+        guard model.canUseApp else { return }
         guard !model.recorder.isActive, !starting, !showingNotice else { return }
         // 開いているシート（アカウント・新しい会議・共有など）を閉じてから続ける。シートが開いたままだと、録音の画面
         // （MeetingListView の fullScreenCover）も告知もその上に出ず、録音が見えないまま進む（シミュレータで確かめた）

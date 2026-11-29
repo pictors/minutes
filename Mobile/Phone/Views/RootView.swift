@@ -6,14 +6,14 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if model.isSignedIn {
+            if model.canUseApp {
                 MeetingListView()
             } else {
                 SignInView()
             }
         }
         .tint(Palette.periwinkle)
-        .animation(Motion.layout, value: model.isSignedIn)
+        .animation(Motion.layout, value: model.canUseApp)
         // メールのコードでログインした直後に、1 度だけパスキーを勧める
         .sheet(isPresented: Bindable(model).passkeyOfferPending) {
             PasskeyOfferView()
