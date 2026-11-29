@@ -17,6 +17,8 @@ struct MeetingListView: View {
     @State private var shareTarget: MeetingItem?
     @State private var deleteTarget: MeetingItem?
     @State private var rowError: String?
+    /// 音声の書き出し（プランに依らない）
+    @State private var exporter = AudioExporter()
 
     private struct DayGroup: Identifiable {
         let id: Date
@@ -191,7 +193,9 @@ struct MeetingListView: View {
                 deleteTarget = nil
                 rowError = nil
                 searching = false
+                exporter.reset()
             }
+            .audioExport(exporter)
             .fullScreenCover(isPresented: Binding(get: { model.recorder.isActive }, set: { _ in })) {
                 RecordingView()
             }
@@ -234,6 +238,14 @@ struct MeetingListView: View {
             } label: {
                 Label("リンクで共有…", systemImage: "link")
             }
+        }
+        if model.audioExportSource(item) != nil {
+            Button {
+                exporter.start(item, model: model)
+            } label: {
+                Label("音声を書き出す…", systemImage: "square.and.arrow.up")
+            }
+            .disabled(exporter.isPreparing)
         }
         if item.canDelete {
             Button(role: .destructive) {
