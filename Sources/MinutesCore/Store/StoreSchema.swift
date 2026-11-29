@@ -227,6 +227,25 @@ public enum StoreSchema {
         migrator.registerMigration("v12_title_auto") { db in
             try db.execute(sql: "ALTER TABLE meetings ADD COLUMN title_auto INTEGER NOT NULL DEFAULT 0;")
         }
+        // iCloud からの取り込み（iPhone・Apple Watch の録音を、利用者の iCloud から受け取る。SPEC §4.6）:
+        // 取り込みの記録（録音の ID は端末の client_id。会議を消しても残し、同じ録音を取り込み直さない）と、
+        // iCloud の音声を消してよい日時（purge_after）・受け取った印を iCloud に書けたか（received_marked）・音声を消したか（purged）。
+        // status の deferred は、いまは取り込まないが、あとで見直す録音（ほかの Mac が取り込み中・この版が読めない型）。
+        migrator.registerMigration("v13_icloud_imports") { db in
+            try db.execute(sql: """
+            CREATE TABLE icloud_imports (
+              client_id TEXT PRIMARY KEY,
+              meeting_id TEXT,
+              status TEXT NOT NULL CHECK (status IN ('imported', 'failed', 'deferred')),
+              attempts INTEGER NOT NULL DEFAULT 0,
+              attempted_at TEXT NOT NULL,
+              error TEXT,
+              purge_after TEXT,
+              received_marked INTEGER NOT NULL DEFAULT 0,
+              purged INTEGER NOT NULL DEFAULT 0
+            );
+            """)
+        }
         return migrator
     }
 }

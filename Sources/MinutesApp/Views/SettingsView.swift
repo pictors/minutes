@@ -155,6 +155,26 @@ struct RecordingSettingsPane: View {
             } footer: {
                 Text("ローカルのみの会議はクラウドへ送信せず、書き出し・同期も行いません。録音準備中（会議開始前）の自分の声は会議に含めず、送信しません。音声は書き出し済みで保持期間を過ぎたものだけ削除します。")
             }
+            // iCloud を使えるビルド（公式の版）でだけ出す（SPEC §4.6）
+            if model.iCloudAvailable {
+                Section {
+                    Toggle("iPhone・Apple Watch の録音を iCloud から取り込む", isOn: $draft.importFromICloud)
+                    if draft.importFromICloud {
+                        Picker("iCloud の音声を残す期間", selection: $draft.iCloudAudioRetentionDays) {
+                            ForEach(AppSettings.iCloudAudioRetentionChoices, id: \.self) { days in
+                                Text(days == 0 ? "受け取ったらすぐ消す" : "\(days) 日").tag(days)
+                            }
+                        }
+                        if let status = model.iCloudImportStatus {
+                            LabeledContent("状態") { Text(status).foregroundStyle(.secondary) }
+                        }
+                    }
+                } header: {
+                    Text("iPhone・Apple Watch の録音")
+                } footer: {
+                    Text("iPhone・Apple Watch の Minutes で「iCloud で Mac に届ける」を選んで録った音声を、あなたの iCloud から受け取り、この Mac の手段で文字起こしと要約をします。Minutes のアカウントは要りません。同じ Apple Account の iCloud にサインインしている必要があります。取り込みを入れるのは 1 台の Mac だけにしてください（先に受け取った 1 台だけが議事録にします）。受け取った音声は、上の期間のあと iCloud から消します（この Mac と、録った端末には残ります）。")
+                }
+            }
             Section {
                 LabeledContent("録音の開始 / 停止") {
                     ShortcutRecorder(shortcut: $draft.globalShortcut, registrationError: model.shortcutError)

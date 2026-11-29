@@ -142,6 +142,15 @@ final class AppModel {
     /// メニューから頼んだ「iPhone・Watch の会議を取り込む」の進み具合と結果（会議リストの下に出す。定期の取り込みでは出さない）。
     private(set) var cloudPullNotice: CloudPullNotice?
     @ObservationIgnored private var cloudPullRunning = false
+    /// iCloud からの取り込み（SPEC §4.6）。iCloud を使えるビルド（公式の版）でだけ働く
+    @ObservationIgnored private var iCloudPullRunning = false
+    @ObservationIgnored private var nextICloudPullAt: Date?
+    @ObservationIgnored private var lastICloudPull: Date?
+    @ObservationIgnored private lazy var iCloudSource = CloudKitRecordingSource()
+    /// 設定の画面に出す、iCloud の取り込みの状態（最後の結果か、使えない理由）
+    private(set) var iCloudImportStatus: String?
+    /// このビルドが iCloud を使えるか（使えなければ、設定の項目を出さない）
+    var iCloudAvailable: Bool { ICloudAvailability.isEntitled }
     @ObservationIgnored private var lastCloudPull: Date?
     /// 次に見回りで取りに行く時刻（取り込みのたびに、処理中の録音があれば 1 分後、なければ 10 分後。`CloudMeetingImport.nextPullDelay`）
     @ObservationIgnored private var nextCloudPullAt: Date?
@@ -315,7 +324,11 @@ final class AppModel {
         if languageForNextMeeting == settings.meetingLanguage {
             languageForNextMeeting = newSettings.meetingLanguage
         }
+        let startsICloudImport = newSettings.importFromICloud && !settings.importFromICloud
         settings = newSettings
+        // iCloud からの取り込みを入れたら、すぐ 1 度見に行く（SPEC §4.6）
+        if startsICloudImport { pullICloudMeetings(.menu) }
+        if !newSettings.importFromICloud { iCloudImportStatus = nil }
         do { try newSettings.save() } catch {
             operationError = "設定を保存できません: \(error.localizedDescription)"
             appendEvent(operationError ?? error.localizedDescription)
@@ -870,12 +883,78 @@ final class AppModel {
         }
     }
 
+    /// iPhone・Apple Watch の録音を、利用者の iCloud から取り込む（SPEC §4.6。設定で入れたときだけ。Minutes のアカウントは要らない）。
+    /// サーバーからの取り込みと同じきっかけで呼ぶ。文字起こしと要約は、この Mac の手段でする。
+    func pullICloudMeetings(_ trigger: CloudPullTrigger = .scheduled) {
+        guard let store, settings.importFromICloud, let source = iCloudSource else { return }
+        // メニューから頼まれたとき、Minutes にログインしていなければ、結果はここから出す（ログインしていればサーバーの取り込みが出す）
+        let showsNotice = trigger == .menu && minutesCloudEmail == nil && cloudPullNotice == nil
+        if showsNotice { cloudPullNotice = CloudPullNotice(text: "iPhone・Watch の録音を確認中…", busy: true) }
+        guard !iCloudPullRunning else { return }
+        // 前に出すたびに iCloud へ聞かない（見回りと頼まれた取り込みは、すぐに行う）
+        if trigger == .activation, let last = lastICloudPull, Date().timeIntervalSince(last) < CloudMeetingImport.activeInterval { return }
+        iCloudPullRunning = true
+        lastICloudPull = Date()
+        let root = settings.audioRootDirectoryURL
+        let retention = settings.iCloudAudioRetentionDays
+        let privacy = settings.defaultPrivacyMode
+        Task {
+            var pulled: ICloudMeetingImport.Report?
+            defer {
+                nextICloudPullAt = Date().addingTimeInterval((pulled?.pending ?? 0) > 0 ? CloudMeetingImport.activeInterval : CloudMeetingImport.idleInterval)
+                iCloudPullRunning = false
+                if showsNotice {
+                    let notice = CloudPullNotice(text: iCloudImportStatus ?? "新しい録音はありません", busy: false)
+                    cloudPullNotice = notice
+                    Task {
+                        try? await Task.sleep(for: .seconds(4))
+                        if cloudPullNotice == notice { cloudPullNotice = nil }
+                    }
+                }
+            }
+            if let problem = await source.accountProblem() {
+                iCloudImportStatus = problem
+                return
+            }
+            do {
+                // 音声全体を読み込むので、main の外で行う
+                let report = try await Task.detached(priority: .utility) {
+                    let device = try store.iCloudDeviceID()
+                    return try await ICloudMeetingImport.pull(source: source, store: store, audioRoot: root, device: device,
+                                                              retentionDays: retention, privacy: privacy)
+                }.value
+                pulled = report
+                if !report.imported.isEmpty {
+                    appendEvent("iCloud から iPhone・Watch の録音を取り込みました: \(report.imported.count) 件")
+                    await postProcessingQueue?.start()
+                }
+                for failure in report.failures { appendEvent("iCloud から取り込めない録音: \(failure.clientID) — \(failure.message)") }
+                if let interruption = report.interruption {
+                    appendEvent("iCloud からの取り込みを途中でやめました: \(interruption)")
+                    iCloudImportStatus = "途中でやめました（\(interruption)）"
+                } else if !report.failures.isEmpty {
+                    iCloudImportStatus = "取り込めない録音が \(report.failures.count) 件あります（間をあけて試します）"
+                } else if !report.imported.isEmpty {
+                    iCloudImportStatus = "\(report.imported.count) 件の録音を取り込みました"
+                } else if report.pending > 0 {
+                    iCloudImportStatus = "録音中・送信中の録音が \(report.pending) 件あります"
+                } else {
+                    iCloudImportStatus = "新しい録音はありません"
+                }
+            } catch {
+                iCloudImportStatus = "取り込めません（\(error.localizedDescription)）"
+                appendEvent("iCloud から取り込めません: \(error.localizedDescription)")
+            }
+        }
+    }
+
     /// iPhone・Watch の会議の見回り（SPEC §4.5）。1 分ごとに時刻だけを見て、次の時刻を過ぎていたら取りに行く
     /// （ふだんは 10 分ごと、サーバーで送信中・処理中の録音があるあいだは 1 分ごと。サーバーへ聞くのは取りに行くときだけ）。
     private func startCloudPulls() {
         cloudPullLoopTask = Task { [weak self] in
             while !Task.isCancelled {
                 if let self, Date() >= self.nextCloudPullAt ?? .distantPast { self.pullCloudMeetings(.scheduled) }
+                if let self, Date() >= self.nextICloudPullAt ?? .distantPast { self.pullICloudMeetings(.scheduled) }
                 try? await Task.sleep(for: .seconds(CloudMeetingImport.activeInterval))
             }
         }
@@ -896,7 +975,10 @@ final class AppModel {
         })
         // アプリを前に出したら、iPhone・Watch で録った会議が届いていないか見る（SPEC §4.5）
         autoStartObservers.append(NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.pullCloudMeetings(.activation) }
+            Task { @MainActor in
+                self?.pullCloudMeetings(.activation)
+                self?.pullICloudMeetings(.activation)
+            }
         })
     }
 

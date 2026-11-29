@@ -115,10 +115,12 @@ struct ImportCommands: Commands {
             }
             .keyboardShortcut("i", modifiers: [.command, .shift])
             // Minutes にログインしている Mac にだけ出す（ログインしていない利用者には、使えない項目を見せない）
-            if model.minutesCloudEmail != nil {
+            // iCloud からの取り込みを入れている Mac にも出す（SPEC §4.6）
+            if model.minutesCloudEmail != nil || (model.iCloudAvailable && model.settings.importFromICloud) {
                 Button("iPhone・Watch の会議を取り込む") {
                     model.showMainWindow()
                     model.pullCloudMeetings(.menu)
+                    model.pullICloudMeetings(.menu)
                 }
             }
         }

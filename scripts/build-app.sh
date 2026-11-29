@@ -7,6 +7,10 @@
 #           Hardened Runtime・--timestamp を付けて署名する。空なら ad-hoc。
 #   開発用（--dist なし）は自動更新を使わないよう Info.plist から SUFeedURL を外す（署名の違う公式の版に置き換えない）。
 #   署名は内側（Sparkle.framework の中）から順に行い、--deep に頼らない（Sparkle の説明どおり）。
+#   iCloud（SPEC §4.6）: プロビジョニングプロファイルのパスが環境変数か .env にあれば（開発用は PROVISIONING_PROFILE、
+#           配布用は DEVELOPER_ID_PROFILE）、.app に入れて iCloud の entitlements を足す。なければ足さない（iCloud からの取り込みは出ない）。
+#           開発用のプロファイルは Development と Production の両方を許すので、ICLOUD_ENVIRONMENT で選ぶ（既定 Development）。
+#           Developer ID のプロファイルは Production だけ。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CONFIG=release
@@ -39,9 +43,26 @@ fi
 if (( DIST )); then
   IDENTITY="${MINUTES_DIST_IDENTITY:-}"
   APP=".build/dist/Minutes.app"
+  PROFILE="$(scripts/env-value.sh DEVELOPER_ID_PROFILE)"
 else
   IDENTITY="$(scripts/codesign-identity.sh)"
   APP=".build/Minutes.app"
+  PROFILE="$(scripts/env-value.sh PROVISIONING_PROFILE)"
+fi
+BUNDLE_ID="jp.pictors.minutes"
+# 確認用の別インスタンス（開発用だけ）: MINUTES_BUNDLE_ID で bundle id を替えられる（別の App ID のプロファイルで iCloud を試すとき）
+if (( ! DIST )) && [[ -n "${MINUTES_BUNDLE_ID:-}" ]]; then
+  BUNDLE_ID="$MINUTES_BUNDLE_ID"
+fi
+# プロファイルは、固定 ID の署名と組でだけ使える（ad-hoc 署名に entitlements を足すと起動できない）
+if [[ -n "$PROFILE" ]]; then
+  if [[ -z "$IDENTITY" ]]; then
+    echo "プロビジョニングプロファイルは署名 ID と一緒に使います（ad-hoc 署名では iCloud を入れません）。" >&2
+    PROFILE=""
+  elif [[ ! -f "$PROFILE" ]]; then
+    echo "プロビジョニングプロファイルが見つかりません: $PROFILE" >&2
+    exit 1
+  fi
 fi
 swift build -c "$CONFIG" --product MinutesApp
 scripts/build-icons.sh
@@ -52,6 +73,9 @@ cp "$BUILD_DIR/MinutesApp" "$APP/Contents/MacOS/Minutes"
 cp Sources/MinutesApp/Info.plist "$APP/Contents/Info.plist"
 cp .build/brand/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
+if [[ "$BUNDLE_ID" != "jp.pictors.minutes" ]]; then
+  plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$APP/Contents/Info.plist"
+fi
 # ライセンスと帰属表示（設定 > 情報 の「全文」で表示する）
 cp LICENSE NOTICE "$APP/Contents/Resources/"
 # SwiftPM のリソースバンドル（MinutesCore のプロンプトなど）
@@ -107,7 +131,40 @@ sign "$SPARKLE"
 for bundle in "$APP/Contents/Resources"/*.bundle; do
   [[ -f "$bundle/Contents/Info.plist" ]] && sign "$bundle"
 done
-sign --entitlements Sources/MinutesApp/Minutes.entitlements --identifier jp.pictors.minutes "$APP"
+ENTITLEMENTS="Sources/MinutesApp/Minutes.entitlements"
+if [[ -n "$PROFILE" ]]; then
+  # プロファイルが許す値から entitlements を作る（公開のファイルにチーム ID を書かない）
+  PROFILE_PLIST="$(mktemp -t minutes-profile).plist"
+  security cms -D -i "$PROFILE" > "$PROFILE_PLIST" 2>/dev/null
+  profile_value() { /usr/libexec/PlistBuddy -c "Print :Entitlements:$1" "$PROFILE_PLIST" 2>/dev/null || true; }
+  APP_IDENTIFIER="$(profile_value com.apple.application-identifier)"
+  TEAM_ID="$(profile_value com.apple.developer.team-identifier)"
+  CONTAINER="$(profile_value com.apple.developer.icloud-container-identifiers:0)"
+  if [[ "$APP_IDENTIFIER" != "$TEAM_ID.$BUNDLE_ID" || -z "$CONTAINER" ]]; then
+    echo "プロファイルがこのアプリ（$BUNDLE_ID）の iCloud 用ではありません: $PROFILE" >&2
+    exit 1
+  fi
+  # Developer ID のプロファイルは 1 つの値（Production）、開発用は配列（Development と Production）
+  ICLOUD_ENV="$(profile_value com.apple.developer.icloud-container-environment)"
+  if [[ "$ICLOUD_ENV" == Array* ]]; then
+    ICLOUD_ENV="${ICLOUD_ENVIRONMENT:-Development}"
+  fi
+  cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"
+  ENTITLEMENTS="$(mktemp -t minutes-entitlements).plist"
+  cp Sources/MinutesApp/Minutes.entitlements "$ENTITLEMENTS"
+  /usr/libexec/PlistBuddy \
+    -c "Add :com.apple.application-identifier string $APP_IDENTIFIER" \
+    -c "Add :com.apple.developer.team-identifier string $TEAM_ID" \
+    -c "Add :com.apple.developer.icloud-services array" \
+    -c "Add :com.apple.developer.icloud-services:0 string CloudKit" \
+    -c "Add :com.apple.developer.icloud-container-identifiers array" \
+    -c "Add :com.apple.developer.icloud-container-identifiers:0 string $CONTAINER" \
+    -c "Add :com.apple.developer.icloud-container-environment string $ICLOUD_ENV" \
+    "$ENTITLEMENTS" >/dev/null
+  rm -f "$PROFILE_PLIST"
+  echo "iCloud: $CONTAINER（$ICLOUD_ENV）"
+fi
+sign --entitlements "$ENTITLEMENTS" --identifier "$BUNDLE_ID" "$APP"
 codesign --verify --strict --deep --verbose=1 "$APP"
 if [[ -n "$IDENTITY" ]]; then
   echo "signed with: $IDENTITY"
