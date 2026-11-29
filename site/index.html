@@ -281,7 +281,7 @@
       <div class="mx-auto max-w-3xl text-center" data-reveal>
         <p class="eyebrow">iPhone と Apple Watch</p>
         <h2 id="mobile-title" class="section-title mt-3"><span class="inline-block">対面の会議は、</span><span class="inline-block">手もとで録る。</span></h2>
-        <p class="lead mx-auto mt-5 max-w-2xl">会議室や外出先の会議は、iPhone か Apple Watch で録音します。録音を止めると、Minutes クラウドが文字起こしと議事録を作り、iPhone でも Mac でも読めます。Mac がなくても使えます。</p>
+        <p class="lead mx-auto mt-5 max-w-2xl">会議室や外出先の会議は、iPhone か Apple Watch で録音します。録音を止めると、Minutes クラウドが文字起こしと議事録を作り、iPhone でも Mac でも読めます。Mac がなくても使えます。アカウントなしで、iPhone の録音を iCloud で自分の Mac に届けることもできます。</p>
       </div>
 
       <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-6">
@@ -381,8 +381,24 @@
           </div>
           <p class="card-text mt-auto"><strong>リンクで共有。</strong>議事録を、ブラウザで読めるリンクにできます。受け取った人は、アカウントなしで読めます。期限を選べて、いつでも取り消せます。</p>
         </article>
+
+        <article class="card grid items-center gap-8 p-6 sm:p-8 md:col-span-6 md:grid-cols-[1fr_auto] md:gap-12 md:p-12" data-reveal>
+          <div>
+            <h3 class="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-[2.25rem]"><span class="inline-block">アカウントなしで、</span><span class="inline-block">Mac に届ける。</span></h3>
+            <p class="card-text mt-5"><strong>iCloud で Mac へ。</strong>iPhone のアプリで「アカウントなしで使う」を選ぶと、録った音声を Minutes のサーバーへ送らず、あなたの iCloud であなたの Mac に届けます。Mac が受け取って、その Mac の手段（自分の API キー・この Mac の中・Codex など）で議事録にします。Minutes のアカウントも契約も要りません。</p>
+            <p class="mt-4 text-[14px] leading-relaxed text-ink-3">議事録は Mac にでき、iPhone には出ません。Mac の設定で iCloud からの取り込みを入れ、iPhone と Mac で同じ Apple Account にサインインしておきます。ログインしていても、録音の送り先を「iCloud で Mac へ」にできます。Apple Watch からは、まだ送れません。</p>
+          </div>
+          <!-- iPhone → iCloud → Mac（飾り） -->
+          <div aria-hidden="true" class="flex items-center justify-center gap-2 rounded-[1.25rem] bg-card-2 px-5 py-8 ring-1 ring-line sm:gap-4 sm:px-8 md:py-10">
+            <div class="flex flex-col items-center gap-2.5"><span class="grid size-14 place-items-center rounded-2xl bg-canvas text-accent shadow-lg shadow-black/10 ring-1 ring-line"><svg class="size-7"><use href="#i-phone"/></svg></span><span class="text-[12px] font-medium text-ink-2">iPhone</span></div>
+            <svg viewBox="0 0 40 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mb-7 w-8 shrink-0 text-ink-3 sm:w-12"><path d="M2 6h31" stroke-dasharray="3 4"/><path d="m33 2 4 4-4 4"/></svg>
+            <div class="flex flex-col items-center gap-2.5"><span class="grid size-14 place-items-center rounded-2xl bg-canvas text-mint shadow-lg shadow-black/10 ring-1 ring-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" class="size-7"><path d="M7.25 18.5h9.5a4 4 0 0 0 .55-7.96 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7.25 18.5Z"/></svg></span><span class="text-[12px] font-medium text-ink-2">iCloud</span></div>
+            <svg viewBox="0 0 40 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mb-7 w-8 shrink-0 text-ink-3 sm:w-12"><path d="M2 6h31" stroke-dasharray="3 4"/><path d="m33 2 4 4-4 4"/></svg>
+            <div class="flex flex-col items-center gap-2.5"><span class="grid size-14 place-items-center rounded-2xl bg-canvas text-ink shadow-lg shadow-black/10 ring-1 ring-line"><svg class="size-7"><use href="#i-mac"/></svg></span><span class="text-[12px] font-medium text-ink-2">Mac</span></div>
+          </div>
+        </article>
       </div>
-      <p class="phrase mt-8 text-center text-[13px] text-ink-3">画面は飾りで、会議と名前は架空です。録音・一覧・再生・削除は無料で、文字起こしと議事録には <a class="underline underline-offset-4 transition-colors hover:text-ink" href="#pricing">Minutes Pro</a> が要ります。</p>
+      <p class="phrase mt-8 text-center text-[13px] text-ink-3">画面は飾りで、会議と名前は架空です。録音・一覧・再生・削除と、iCloud で Mac に届けるのは無料です。Minutes クラウドの文字起こしと議事録には <a class="underline underline-offset-4 transition-colors hover:text-ink" href="#pricing">Minutes Pro</a> が要ります。</p>
     </div>
   </section>
 
@@ -404,6 +420,7 @@
             <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>自分の API キーやログインでの文字起こしと要約</span></li>
             <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>この Mac の中での文字起こし</span></li>
             <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>iPhone と Apple Watch での録音・一覧・再生・削除</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>iPhone の録音を、自分の iCloud で自分の Mac に届けて、Mac で議事録に（アカウントなし）</span></li>
           </ul>
           <div class="mt-auto pt-10">
             <a class="btn btn-secondary" href="https://github.com/pictors/minutes/releases/latest/download/Minutes.dmg">
@@ -449,7 +466,7 @@
       <div class="mx-auto max-w-3xl text-center" data-reveal>
         <p class="eyebrow">送信先</p>
         <h2 id="privacy-title" class="section-title mt-3"><span class="inline-block">どこへ送るかは、</span><span class="inline-block">会議ごとに決める。</span></h2>
-        <p class="lead mx-auto mt-5 max-w-2xl">Mac では、会議ごとに「クラウド OK」か「ローカルのみ」を選べます。Mac の音声と議事録は、その Mac に保存します。iPhone と Apple Watch で録った会議は、Minutes クラウドへ送ります。</p>
+        <p class="lead mx-auto mt-5 max-w-2xl">Mac では、会議ごとに「クラウド OK」か「ローカルのみ」を選べます。Mac の音声と議事録は、その Mac に保存します。iPhone と Apple Watch で録った会議は、Minutes クラウドへ送ります（iPhone では、あなたの iCloud であなたの Mac に届けることもできます）。</p>
       </div>
       <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-2">
         <div class="card p-6 sm:p-10" data-reveal>
@@ -477,7 +494,7 @@
         <div class="card p-6 sm:p-10 md:col-span-2" data-reveal>
           <div class="flex items-center gap-4">
             <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet/12 text-violet"><svg aria-hidden="true" class="size-6"><use href="#i-phone"/></svg></span>
-            <div><h3 class="text-xl font-semibold tracking-tight">Minutes クラウド</h3><p class="text-[14px] text-ink-2">iPhone と Apple Watch の会議と、Mac で「Minutes クラウドに任せる」を選んだ会議</p></div>
+            <div><h3 class="text-xl font-semibold tracking-tight">Minutes クラウド</h3><p class="text-[14px] text-ink-2">iPhone と Apple Watch の会議（iCloud で Mac に届けるものを除く）と、Mac で「Minutes クラウドに任せる」を選んだ会議</p></div>
           </div>
           <dl class="mt-8 grid gap-x-12 md:grid-cols-2">
             <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">送るもの</dt><dd class="mt-1.5 text-[15px] leading-relaxed">会議の音声、会議の名前と日時。Mac の会議では、会議の言語、参加者の名前と用語も送ります。Mac の「ローカルのみ」の会議は送りません。</dd></div>
@@ -486,6 +503,18 @@
             <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">文字起こしと議事録</dt><dd class="mt-1.5 text-[15px] leading-relaxed">iPhone と Mac で読めるように、サーバーに保存します。音声が消えたあとも残ります。</dd></div>
             <div class="border-b border-line py-5 md:border-b-0 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">Mac の会議の同期</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Mac の設定で入れたときだけ、その Mac の会議の文字起こしと議事録をサーバーに置きます（自分のキーで作ったものも含みます）。音声と、ローカルのみの会議は送りません。</dd></div>
             <div class="pt-5 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">消すとき</dt><dd class="mt-1.5 text-[15px] leading-relaxed">iPhone と Apple Watch の会議は、アプリからいつでも消せます。アカウントを消すと、音声・文字起こし・議事録もサーバーから消えます。</dd></div>
+          </dl>
+        </div>
+        <div class="card p-6 sm:p-10 md:col-span-2" data-reveal>
+          <div class="flex items-center gap-4">
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-mint/12 text-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" class="size-6"><path d="M7.25 18.5h9.5a4 4 0 0 0 .55-7.96 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7.25 18.5Z"/></svg></span>
+            <div><h3 class="text-xl font-semibold tracking-tight">iCloud で Mac へ</h3><p class="text-[14px] text-ink-2">iPhone で「アカウントなしで使う」か、録音の送り先の「iCloud で Mac へ」を選んだ会議</p></div>
+          </div>
+          <dl class="mt-8 grid gap-x-12 md:grid-cols-2">
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">iCloud に置くもの</dt><dd class="mt-1.5 text-[15px] leading-relaxed">会議の音声と、録った日時・長さ（題名を付けたときは題名も）。あなたの iCloud（Apple の CloudKit のプライベートデータベース）に置きます。</dd></div>
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">Minutes のサーバー</dt><dd class="mt-1.5 text-[15px] leading-relaxed">通りません。Pictors Inc. は、音声も会議の名前も受け取らず、あなたの iCloud の中を読めません。</dd></div>
+            <div class="border-b border-line py-5 md:border-b-0 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">Mac が受け取ったあと</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Mac の会議と同じく、その Mac の既定（クラウド OK / ローカルのみ）と、選んだ手段で文字起こしと要約をします。議事録は Mac にでき、iPhone には出ません。</dd></div>
+            <div class="pt-5 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">iCloud の音声を消すとき</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Mac が受け取ってから、Mac で選んだ期間（既定は 7 日）のあとに消します。Mac に届かないときは、30 日で消します。iPhone で録音を消すと、iCloud からも消えます。</dd></div>
           </dl>
         </div>
       </div>
@@ -549,8 +578,8 @@
           <ul class="mt-3 space-y-2 text-[15px] leading-relaxed text-ink-2">
             <li>iOS 26 以降の iPhone</li>
             <li>watchOS 26 以降の Apple Watch（なくても使えます）</li>
-            <li>Minutes アカウント（Apple でサインイン、またはメールに届くコード）</li>
-            <li>文字起こしと議事録には Minutes Pro</li>
+            <li>Minutes クラウドで議事録にするとき: Minutes アカウント（Apple でサインイン、またはメールに届くコード）と Minutes Pro</li>
+            <li>iCloud で Mac に届けるとき: Mac のアプリと、iPhone と Mac で同じ Apple Account の iCloud（Minutes のアカウントは要りません）</li>
           </ul>
         </div>
       </div>

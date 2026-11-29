@@ -281,7 +281,7 @@
       <div class="mx-auto max-w-3xl text-center" data-reveal>
         <p class="eyebrow">iPhone and Apple Watch</p>
         <h2 id="mobile-title" class="section-title mt-3">Record in-person meetings right where you are.</h2>
-        <p class="lead mx-auto mt-5 max-w-2xl">For meetings in a room or on the go, record with your iPhone or Apple Watch. When you stop, Minutes Cloud transcribes the recording and writes the minutes, and you can read them on your iPhone and on your Mac. You don’t need a Mac.</p>
+        <p class="lead mx-auto mt-5 max-w-2xl">For meetings in a room or on the go, record with your iPhone or Apple Watch. When you stop, Minutes Cloud transcribes the recording and writes the minutes, and you can read them on your iPhone and on your Mac. You don’t need a Mac. Without an account, you can also send iPhone recordings to your own Mac through iCloud.</p>
       </div>
 
       <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-6">
@@ -381,8 +381,24 @@
           </div>
           <p class="card-text mt-auto"><strong>Share with a link.</strong> Turn the minutes into a link that opens in a browser. The people you send it to don’t need an account. Choose when it expires, and revoke it at any time.</p>
         </article>
+
+        <article class="card grid items-center gap-8 p-6 sm:p-8 md:col-span-6 md:grid-cols-[1fr_auto] md:gap-12 md:p-12" data-reveal>
+          <div>
+            <h3 class="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-[2.25rem]">Send it to your Mac, no account needed.</h3>
+            <p class="card-text mt-5"><strong>iCloud to Mac.</strong> Choose “Use without an account” in the iPhone app, and your recordings go to your Mac through your own iCloud instead of the Minutes server. The Mac picks them up and writes the minutes with the means you set up on it (your own API keys, on-device transcription, Codex, and so on). No Minutes account or subscription needed.</p>
+            <p class="mt-4 text-[14px] leading-relaxed text-ink-3">The minutes are made on your Mac and don’t appear on the iPhone. Turn on importing from iCloud in the Mac’s settings, and sign in to the same Apple Account on the iPhone and the Mac. If you’re signed in to Minutes, you can still set the recording destination to “iCloud to Mac”. Apple Watch can’t send to iCloud yet.</p>
+          </div>
+          <!-- iPhone → iCloud → Mac (decorative) -->
+          <div aria-hidden="true" lang="ja" class="flex items-center justify-center gap-2 rounded-[1.25rem] bg-card-2 px-5 py-8 ring-1 ring-line sm:gap-4 sm:px-8 md:py-10">
+            <div class="flex flex-col items-center gap-2.5"><span class="grid size-14 place-items-center rounded-2xl bg-canvas text-accent shadow-lg shadow-black/10 ring-1 ring-line"><svg class="size-7"><use href="#i-phone"/></svg></span><span class="text-[12px] font-medium text-ink-2">iPhone</span></div>
+            <svg viewBox="0 0 40 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mb-7 w-8 shrink-0 text-ink-3 sm:w-12"><path d="M2 6h31" stroke-dasharray="3 4"/><path d="m33 2 4 4-4 4"/></svg>
+            <div class="flex flex-col items-center gap-2.5"><span class="grid size-14 place-items-center rounded-2xl bg-canvas text-mint shadow-lg shadow-black/10 ring-1 ring-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" class="size-7"><path d="M7.25 18.5h9.5a4 4 0 0 0 .55-7.96 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7.25 18.5Z"/></svg></span><span class="text-[12px] font-medium text-ink-2">iCloud</span></div>
+            <svg viewBox="0 0 40 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mb-7 w-8 shrink-0 text-ink-3 sm:w-12"><path d="M2 6h31" stroke-dasharray="3 4"/><path d="m33 2 4 4-4 4"/></svg>
+            <div class="flex flex-col items-center gap-2.5"><span class="grid size-14 place-items-center rounded-2xl bg-canvas text-ink shadow-lg shadow-black/10 ring-1 ring-line"><svg class="size-7"><use href="#i-mac"/></svg></span><span class="text-[12px] font-medium text-ink-2">Mac</span></div>
+          </div>
+        </article>
       </div>
-      <p class="phrase mt-8 text-center text-[13px] text-ink-3">The screens are illustrations of the Japanese interface, and the meetings and names are fictional. Recording, browsing, playback, and deletion are free; transcripts and minutes need <a class="underline underline-offset-4 transition-colors hover:text-ink" href="#pricing">Minutes Pro</a>.</p>
+      <p class="phrase mt-8 text-center text-[13px] text-ink-3">The screens are illustrations of the Japanese interface, and the meetings and names are fictional. Recording, browsing, playback, deletion, and delivery to your Mac through iCloud are free; transcripts and minutes from Minutes Cloud need <a class="underline underline-offset-4 transition-colors hover:text-ink" href="#pricing">Minutes Pro</a>.</p>
     </div>
   </section>
 
@@ -404,6 +420,7 @@
             <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Transcription and summaries with your own API keys or sign-ins</span></li>
             <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>On-device transcription on your Mac</span></li>
             <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Recording, browsing, playback, and deletion on iPhone and Apple Watch</span></li>
+            <li class="flex gap-3"><svg aria-hidden="true" class="mt-[3px] size-5 shrink-0 text-mint"><use href="#i-check"/></svg><span>Send iPhone recordings to your own Mac through your own iCloud, and get the minutes there (no account)</span></li>
           </ul>
           <div class="mt-auto pt-10">
             <a class="btn btn-secondary" href="https://github.com/pictors/minutes/releases/latest/download/Minutes.dmg">
@@ -449,7 +466,7 @@
       <div class="mx-auto max-w-3xl text-center" data-reveal>
         <p class="eyebrow">Privacy</p>
         <h2 id="privacy-title" class="section-title mt-3">You decide what leaves your Mac, per meeting.</h2>
-        <p class="lead mx-auto mt-5 max-w-2xl">On your Mac, each meeting is either “cloud OK” or “local only”, and its audio and minutes are stored on that Mac. Meetings recorded on iPhone and Apple Watch are sent to Minutes Cloud.</p>
+        <p class="lead mx-auto mt-5 max-w-2xl">On your Mac, each meeting is either “cloud OK” or “local only”, and its audio and minutes are stored on that Mac. Meetings recorded on iPhone and Apple Watch are sent to Minutes Cloud (on iPhone, you can instead send them to your own Mac through your own iCloud).</p>
       </div>
       <div class="mt-14 grid gap-4 sm:mt-16 md:grid-cols-2">
         <div class="card p-6 sm:p-10" data-reveal>
@@ -477,7 +494,7 @@
         <div class="card p-6 sm:p-10 md:col-span-2" data-reveal>
           <div class="flex items-center gap-4">
             <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet/12 text-violet"><svg aria-hidden="true" class="size-6"><use href="#i-phone"/></svg></span>
-            <div><h3 class="text-xl font-semibold tracking-tight">Minutes Cloud</h3><p class="text-[14px] text-ink-2">Meetings recorded on iPhone and Apple Watch, and Mac meetings you let Minutes Cloud handle</p></div>
+            <div><h3 class="text-xl font-semibold tracking-tight">Minutes Cloud</h3><p class="text-[14px] text-ink-2">Meetings recorded on iPhone and Apple Watch (except those sent to your Mac through iCloud), and Mac meetings you let Minutes Cloud handle</p></div>
           </div>
           <dl class="mt-8 grid gap-x-12 md:grid-cols-2">
             <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">What is sent</dt><dd class="mt-1.5 text-[15px] leading-relaxed">The meeting’s audio, title, and date. For Mac meetings, also the language, attendee names, and terms. “Local only” meetings on your Mac are never sent.</dd></div>
@@ -486,6 +503,18 @@
             <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">Transcripts and minutes</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Stored on the server so you can read them on your iPhone and your Mac. They remain after the audio is deleted.</dd></div>
             <div class="border-b border-line py-5 md:border-b-0 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">Syncing Mac meetings</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Only when you turn it on in the Mac’s settings: the transcripts and minutes of that Mac’s meetings are then stored on the server, including ones made with your own keys. Audio and “local only” meetings are not sent.</dd></div>
             <div class="pt-5 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">Deleting</dt><dd class="mt-1.5 text-[15px] leading-relaxed">You can delete a meeting recorded on iPhone or Apple Watch from the app at any time. Deleting your account also deletes its audio, transcripts, and minutes from the server.</dd></div>
+          </dl>
+        </div>
+        <div class="card p-6 sm:p-10 md:col-span-2" data-reveal>
+          <div class="flex items-center gap-4">
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-mint/12 text-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" class="size-6"><path d="M7.25 18.5h9.5a4 4 0 0 0 .55-7.96 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7.25 18.5Z"/></svg></span>
+            <div><h3 class="text-xl font-semibold tracking-tight">iCloud to Mac</h3><p class="text-[14px] text-ink-2">iPhone meetings recorded with “Use without an account”, or with the recording destination set to “iCloud to Mac”</p></div>
+          </div>
+          <dl class="mt-8 grid gap-x-12 md:grid-cols-2">
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">What is stored in iCloud</dt><dd class="mt-1.5 text-[15px] leading-relaxed">The meeting’s audio, the date and length of the recording, and its title if you gave one. Stored in your iCloud (a private CloudKit database at Apple).</dd></div>
+            <div class="border-b border-line py-5"><dt class="text-[13px] font-semibold text-ink-3">The Minutes server</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Not involved. Pictors Inc. receives neither the audio nor the meeting title, and cannot read what is in your iCloud.</dd></div>
+            <div class="border-b border-line py-5 md:border-b-0 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">After your Mac receives it</dt><dd class="mt-1.5 text-[15px] leading-relaxed">Handled like any meeting on that Mac: transcribed and summarized according to its default (“cloud OK” or “local only”) and the services you chose. The minutes are made on the Mac and don’t appear on the iPhone.</dd></div>
+            <div class="pt-5 md:pb-0"><dt class="text-[13px] font-semibold text-ink-3">When the audio is deleted from iCloud</dt><dd class="mt-1.5 text-[15px] leading-relaxed">After the period you chose on the Mac (7 days by default) once the Mac has received it, or after 30 days if it never reaches a Mac. Deleting the recording on your iPhone also deletes it from iCloud.</dd></div>
           </dl>
         </div>
       </div>
@@ -549,8 +578,8 @@
           <ul class="mt-3 space-y-2 text-[15px] leading-relaxed text-ink-2">
             <li>An iPhone with iOS 26 or later</li>
             <li>An Apple Watch with watchOS 26 or later (optional)</li>
-            <li>A Minutes account (Sign in with Apple, or a code sent by email)</li>
-            <li>Minutes Pro, for transcripts and minutes</li>
+            <li>For minutes from Minutes Cloud: a Minutes account (Sign in with Apple, or a code sent by email) and Minutes Pro</li>
+            <li>To send recordings to your Mac through iCloud: the Mac app, and iCloud signed in to the same Apple Account on the iPhone and the Mac (no Minutes account needed)</li>
           </ul>
         </div>
       </div>
