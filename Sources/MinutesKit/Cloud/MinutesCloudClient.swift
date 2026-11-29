@@ -83,7 +83,7 @@ public enum MinutesCloudError: Error, LocalizedError, Equatable, Sendable {
         switch code {
         case "unauthorized": return "Minutes のログインが切れました。ログインし直してください"
         case "limit_exceeded": return "今月の使える量を超えました"
-        case "no_plan": return "文字起こしと要約は、有料のプランで使えます"
+        case "no_plan": return "文字起こしと要約には Minutes Pro が要ります（iPhone のアプリの「プラン」から始めます）"
         case "no_transcription": return "Minutes クラウドの要約は、Minutes クラウドで文字起こしした会議（30 日以内）だけで使えます"
         case "too_many_summaries": return "この会議の要約は、Minutes クラウドではもう作り直せません（回数の上限に達しました）"
         case "group_full": return "この会議はもう送れません（同じ会議の録音は 2 本まで）"

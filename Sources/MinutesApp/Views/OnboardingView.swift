@@ -560,20 +560,26 @@ private struct ProvidersPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             PageHeader(title: "文字起こしと要約", detail: "会議が終わったら、選んだサービスに会議の音声と本文を送って、文字起こしと要約を作ります。送りたくない会議は、録音の前に「ローカルのみ」を選ぶと、この Mac の中で文字起こしします（要約は作りません）。")
-            // Minutes クラウドに任せるか、自分で選ぶか（設定と同じ 2 択。公開までは、ログインした Mac などにだけ出す。SPEC §5.6）
-            if onboarding.model.offersMinutesCloud(draftSelected: onboarding.usesMinutesCloud) {
-                SectionCard("Mac で録った会議の文字起こしと要約", systemImage: "cloud") {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ChoiceRow(selected: onboarding.usesMinutesCloud, title: "Minutes クラウドに任せる",
-                                  detail: "文字起こしと要約を Minutes のサーバーでします。API キーは要りません（Minutes アカウント・有料）。") {
-                            onboarding.setUsesMinutesCloud(true)
-                        }
-                        ChoiceRow(selected: !onboarding.usesMinutesCloud, title: "自分で選ぶ",
-                                  detail: "自分の API キーや、ChatGPT・Claude のログインを使います。") {
-                            onboarding.setUsesMinutesCloud(false)
-                        }
+            // Minutes クラウドに任せるか、自分で選ぶか（設定と同じ 2 択。SPEC §5.6）
+            SectionCard("Mac で録った会議の文字起こしと要約", systemImage: "cloud") {
+                VStack(alignment: .leading, spacing: 0) {
+                    ChoiceRow(selected: onboarding.usesMinutesCloud, title: "Minutes クラウドに任せる",
+                              detail: "文字起こしと要約を Minutes のサーバーでします。API キーは要りません。Minutes Pro（有料）が要り、iPhone のアプリで始めます。") {
+                        onboarding.setUsesMinutesCloud(true)
                     }
-                    if onboarding.usesMinutesCloud { LiveModelLine(onboarding: onboarding) }
+                    ChoiceRow(selected: !onboarding.usesMinutesCloud, title: "自分で選ぶ",
+                              detail: "自分の API キーや、ChatGPT・Claude のログインを使います。") {
+                        onboarding.setUsesMinutesCloud(false)
+                    }
+                }
+                if onboarding.usesMinutesCloud {
+                    // ログインはこの案内の中ではしない。しないまま録ると最初の会議で失敗するので、どこでするかを書く
+                    if onboarding.model.minutesCloudEmail == nil {
+                        Text("使うには、Minutes アカウントのログインが要ります。この案内のあと、設定 > アカウント の「サインイン…」からログインします。ログインするまでは、この Mac の中で文字起こしします。")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    LiveModelLine(onboarding: onboarding)
                 }
             }
             if !onboarding.usesMinutesCloud {

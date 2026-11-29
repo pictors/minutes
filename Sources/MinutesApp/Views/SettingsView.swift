@@ -23,10 +23,8 @@ struct SettingsView: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab("録音", systemImage: "record.circle", value: .recording) { RecordingSettingsPane(draft: $draft) }
-            // Minutes アカウント（ログイン）。製品版の公開までは、ログインの印がある Mac などにだけ出す（`MinutesCloudOffer`、SPEC §5.6）
-            if model.offersMinutesCloud() {
-                Tab("アカウント", systemImage: "person.crop.circle", value: .account) { AccountSettingsPane() }
-            }
+            // Minutes アカウント（ログイン、SPEC §5.6）
+            Tab("アカウント", systemImage: "person.crop.circle", value: .account) { AccountSettingsPane() }
             Tab("プロバイダ", systemImage: "cloud", value: .providers) { ProviderSettingsPane(draft: $draft) }
             Tab("書き出し", systemImage: "square.and.arrow.up", value: .export) { ExportSettingsPane(draft: $draft) }
             Tab("カレンダー", systemImage: "calendar", value: .calendar) { CalendarSettingsPane(draft: $draft) }
@@ -45,10 +43,6 @@ struct SettingsView: View {
         .onDisappear { model.setSettingsVisible(false) }
         .onChange(of: draft) { _, _ in scheduleSave() }
         .onChange(of: model.requestedSettingsTab) { _, tab in consumeRequestedTab(tab) }
-        // アカウントのタブを出さなくなったら、選んだままにしない
-        .onChange(of: model.offersMinutesCloud()) { _, offered in
-            if !offered, selection == .account { selection = .providers }
-        }
         // メニューバーのパネルで切り替えたテーマを下書きにも反映する（古い値で上書き保存しない）
         .onChange(of: model.settings.appearance) { _, appearance in
             if draft.appearance != appearance { draft.appearance = appearance }
@@ -63,8 +57,7 @@ struct SettingsView: View {
 
     private func consumeRequestedTab(_ tab: SettingsTab?) {
         guard let tab else { return }
-        // アカウントのタブは、出していないときは選ばない（公開までの決まり）
-        selection = tab == .account && !model.offersMinutesCloud() ? .providers : tab
+        selection = tab
         model.requestedSettingsTab = nil
     }
 
@@ -578,11 +571,6 @@ struct ProviderSettingsPane: View {
 
     private var finalEntry: ProviderCatalog.Entry? { ProviderCatalog.final(draft.finalProviderId) }
 
-    /// Minutes クラウドを選択肢に出すか（公開までは、ログインの印がある Mac などに限る。`AppModel.offersMinutesCloud`）。
-    private var offersMinutesCloud: Bool {
-        model.offersMinutesCloud(draftSelected: draft.finalProviderId == MinutesCloudTranscriber.providerID || draft.resolvedSummaryProvider == .minutesCloud)
-    }
-
     /// 変わったら接続とモデル一覧を確認し直す。Codex 以外を選んでいる間は nil。
     private var codexLookup: String? {
         draft.resolvedSummaryProvider == .codex ? "\(draft.codexExecutablePath ?? "")\n\(codexRefresh)" : nil
@@ -618,28 +606,26 @@ struct ProviderSettingsPane: View {
 
     var body: some View {
         Form {
-            // Mac で録った会議を Minutes クラウドに任せるか、自分で選ぶか（SPEC §5.6）。公開までは、ログインした Mac などにだけ出す
-            if offersMinutesCloud {
-                Section {
-                    SettingsChoiceRow(selected: draft.usesMinutesCloud, title: "Minutes クラウドに任せる",
-                                      detail: "文字起こしと要約を Minutes のサーバーでします。API キーは要りません（Minutes アカウント・有料）。") {
-                        draft.setUsesMinutesCloud(true)
-                    }
-                    SettingsChoiceRow(selected: !draft.usesMinutesCloud, title: "自分で選ぶ",
-                                      detail: "自分の API キーや、ChatGPT・Claude のログインを使います。この Mac の中で文字起こしすることもできます。") {
-                        draft.setUsesMinutesCloud(false)
-                    }
-                    if draft.usesMinutesCloud {
-                        LabeledContent("状態") { MinutesCloudStatusLabel() }
-                        Toggle("要約で学習した用語を次回の keyterms に追加する", isOn: $draft.keytermsAutoLearn)
-                    }
-                } header: {
-                    Text("Mac で録った会議の文字起こしと要約")
-                } footer: {
-                    Text(draft.usesMinutesCloud
-                         ? "会議の音声と文字起こしを Minutes のサーバー（api.minutes.tools）に送ります。サーバーは ElevenLabs で文字起こしし、Anthropic で要約します。ローカルのみの会議は、この Mac の中で文字起こしします（要約は作りません）。変更は次の後処理から適用されます。"
-                         : "iPhone・Apple Watch で録った会議は、この選択によらず、Minutes クラウドで文字起こしと要約をします。変更は次の後処理から適用されます。")
+            // Mac で録った会議を Minutes クラウドに任せるか、自分で選ぶか（SPEC §5.6）
+            Section {
+                SettingsChoiceRow(selected: draft.usesMinutesCloud, title: "Minutes クラウドに任せる",
+                                  detail: "文字起こしと要約を Minutes のサーバーでします。API キーは要りません。Minutes Pro（有料）が要り、iPhone のアプリで始めます。") {
+                    draft.setUsesMinutesCloud(true)
                 }
+                SettingsChoiceRow(selected: !draft.usesMinutesCloud, title: "自分で選ぶ",
+                                  detail: "自分の API キーや、ChatGPT・Claude のログインを使います。この Mac の中で文字起こしすることもできます。") {
+                    draft.setUsesMinutesCloud(false)
+                }
+                if draft.usesMinutesCloud {
+                    LabeledContent("状態") { MinutesCloudStatusLabel() }
+                    Toggle("要約で学習した用語を次回の keyterms に追加する", isOn: $draft.keytermsAutoLearn)
+                }
+            } header: {
+                Text("Mac で録った会議の文字起こしと要約")
+            } footer: {
+                Text(draft.usesMinutesCloud
+                     ? "会議の音声と文字起こしを Minutes のサーバー（api.minutes.tools）に送ります。サーバーは ElevenLabs で文字起こしし、Anthropic で要約します。ローカルのみの会議は、この Mac の中で文字起こしします（要約は作りません）。変更は次の後処理から適用されます。"
+                     : "iPhone・Apple Watch で録った会議は、この選択によらず、Minutes クラウドで文字起こしと要約をします。変更は次の後処理から適用されます。")
             }
             if !draft.usesMinutesCloud {
                 ownProviderSections

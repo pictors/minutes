@@ -275,8 +275,6 @@ final class AppModel {
         }
         detector.start()
         configureNotifications()
-        // CLI などで置いたログインの印があれば覚える（ログアウトしても、アカウントのタブを残す）
-        if MinutesCloudCredentials.hasStoredLogin { MinutesCloudOffer.rememberSignedIn() }
         startHousekeeping()
         startCloudPulls()
         startAutoRecordingChecks()
@@ -512,17 +510,6 @@ final class AppModel {
 
     // MARK: - Minutes クラウドのアカウント
 
-    /// Minutes クラウドを選択肢に出すか（設定・初回の案内）。公開までは、この Mac にログインの印があるか、
-    /// すでに選んでいるか、隠しスイッチが入っているときだけ出す（`MinutesCloudOffer`、SPEC §5.6）。
-    /// `draftSelected` は、まだ保存していない画面の上の選択（選んだ直後に選択肢から消さない）。
-    func offersMinutesCloud(draftSelected: Bool = false) -> Bool {
-        let selected = draftSelected || settings.usesMinutesCloud
-        // ログイン・ログアウトで表示を更新する（minutesCloudEmail を読んで監視の対象にする）
-        return MinutesCloudOffer.isOffered(hasLogin: minutesCloudEmail != nil || MinutesCloudCredentials.hasStoredLogin,
-                                           selected: selected, preview: UserDefaults.standard.bool(forKey: MinutesCloudOffer.previewDefaultsKey),
-                                           signedInBefore: UserDefaults.standard.bool(forKey: MinutesCloudOffer.signedInBeforeDefaultsKey))
-    }
-
     /// ログイン（なければ登録）のコードをメールに送る。
     func sendMinutesCloudCode(email: String) async throws {
         try await MinutesCloudClient.standard().sendSignInCode(email: email.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -552,8 +539,6 @@ final class AppModel {
     /// ログインのあと（どの方法でも同じ）: 印を Keychain に置き、同期と取り込みを始める。
     private func finishMinutesCloudSignIn(_ session: MinutesCloudSession, email: String) throws {
         try MinutesCloudCredentials.save(session, email: email)
-        // ログアウトしても、ログインの入口（アカウントのタブ）を残す
-        MinutesCloudOffer.rememberSignedIn()
         minutesCloudEmail = email
         // 同期の同期先を置く（ログインしたら、消した会議をサーバーから消せる）
         rebuildPipeline()

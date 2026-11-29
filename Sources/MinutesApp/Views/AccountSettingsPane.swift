@@ -94,6 +94,11 @@ struct AccountSettingsPane: View {
                 .disabled(busy)
         } header: {
             Text("Minutes アカウント")
+        } footer: {
+            // Minutes Pro は App 内課金だけ（SPEC §5.7）。Mac には買う場所がないので、どこで始めるかを書く
+            if let account, account.plan == "free" {
+                Text("Minutes クラウドでの文字起こしと要約には、Minutes Pro が要ります。iPhone の Minutes のアプリで同じアカウントにログインし、「プラン」から始めます。iPhone・Apple Watch の会議の取り込みは、無料のままで使えます。")
+            }
         }
     }
 
@@ -188,7 +193,7 @@ struct AccountSettingsPane: View {
     private var planText: String {
         if let accountError { return accountError }
         guard let account else { return "確かめています…" }
-        return account.plan == "free" ? "無料（Minutes クラウドは使えません）" : "有料"
+        return account.plan == "free" ? "無料" : "Minutes Pro"
     }
 
     /// 「4 時間 10 分 / 30 時間」（処理中の分も使った量に入れる）
