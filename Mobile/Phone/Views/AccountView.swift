@@ -17,13 +17,19 @@ struct AccountView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    usageCard
-                    planCard
-                    emailCard
-                    passkeyCard
-                    NotificationSettingsCard(push: PushNotifications.shared)
-                    signOutCard
-                    deletionSection
+                    if model.isSignedIn {
+                        usageCard
+                        planCard
+                        if model.iCloudAvailable { destinationCard }
+                        emailCard
+                        passkeyCard
+                        NotificationSettingsCard(push: PushNotifications.shared)
+                        signOutCard
+                        deletionSection
+                    } else {
+                        // アカウントなしで使っている（録音を iCloud で Mac に届ける。SPEC §4.6）
+                        withoutAccountCard
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -225,6 +231,53 @@ struct AccountView: View {
                 .padding(.horizontal, 6)
         }
         .padding(.top, 36)
+    }
+
+    /// 録音の送り先（ログインしているとき。SPEC §4.6）
+    private var destinationCard: some View {
+        SectionCard("録音の送り先", systemImage: "arrow.up.circle") {
+            VStack(alignment: .leading, spacing: 10) {
+                Picker("録音の送り先", selection: Binding(get: { model.prefersICloudWhenSignedIn }, set: { model.setSendsToICloud($0) })) {
+                    Text("Minutes クラウド").tag(false)
+                    Text("iCloud で Mac へ").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                Text("「iCloud で Mac へ」は、これから録る音声を Minutes のサーバーに送らず、あなたの iCloud であなたの Mac の Minutes に届けます。議事録は Mac にできます（この iPhone には出ません）。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var withoutAccountCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionCard("アカウントなしで使っています", systemImage: "icloud") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("録音は、あなたの iCloud であなたの Mac の Minutes に届き、Mac で議事録になります。Minutes のサーバーには送りません。")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Mac の Minutes の 設定 > 録音 で「iPhone・Apple Watch の録音を iCloud から取り込む」を入れてください。iPhone と Mac は、同じ Apple Account の iCloud にサインインしている必要があります。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            SectionCard("この iPhone で議事録を読む", systemImage: "sparkles") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("アカウントを作って Minutes Pro にすると、Mac がなくても議事録になり、この iPhone で読めて、リンクで共有できます。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("ログイン・アカウントを作る") {
+                        dismiss()
+                        model.showSignIn()
+                    }
+                    .buttonStyle(QuietPillButtonStyle(height: 48))
+                    .disabled(model.recorder.isActive)
+                }
+            }
+        }
     }
 
     private var usageCard: some View {

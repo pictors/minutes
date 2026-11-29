@@ -197,7 +197,9 @@ final class FixtureCapture: AudioCapture, @unchecked Sendable {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
         guard let path = environment[sourceEnvName], !path.isEmpty else { return nil }
-        return try FixtureCapture(sourceURL: URL(fileURLWithPath: path), speed: environment[speedEnvName].flatMap(Double.init) ?? 1)
+        // 「/」で始まらない道は、アプリの Documents の中（実機では、devicectl でコンテナに写したファイルを使う）
+        let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : URL.documentsDirectory.appending(path: path)
+        return try FixtureCapture(sourceURL: url, speed: environment[speedEnvName].flatMap(Double.init) ?? 1)
         #else
         return nil
         #endif

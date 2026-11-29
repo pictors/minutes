@@ -634,6 +634,16 @@ extension Formatting {
         if item.id == recordingClientId || (item.local.map { !$0.stopped } ?? false) {
             return MeetingState(text: "録音中", tint: Palette.record, systemImage: "record.circle.fill", isBusy: true, isError: false)
         }
+        if let local = item.local, local.isICloud, item.server == nil {
+            if !local.completed {
+                return local.lastError != nil
+                    ? MeetingState(text: text, tint: Palette.rose, systemImage: "exclamationmark.icloud.fill", isBusy: false, isError: true)
+                    : MeetingState(text: text, tint: Palette.periwinkle, systemImage: "icloud.and.arrow.up.fill", isBusy: true, isError: false)
+            }
+            if local.iCloudReceivedAt != nil { return MeetingState(text: text, tint: .secondary, systemImage: "checkmark.icloud.fill", isBusy: false, isError: false) }
+            if local.iCloudAudioPurged == true { return MeetingState(text: text, tint: .secondary, systemImage: "internaldrive", isBusy: false, isError: false) }
+            return MeetingState(text: text, tint: Palette.periwinkle, systemImage: "icloud.fill", isBusy: false, isError: false)
+        }
         if let local = item.local, !local.completed {
             if local.lastError != nil { return MeetingState(text: text, tint: Palette.rose, systemImage: "exclamationmark.triangle.fill", isBusy: false, isError: true) }
             if !CloudEnvironment.uploadsAllowed { return MeetingState(text: text, tint: .secondary, systemImage: "internaldrive", isBusy: false, isError: false) }

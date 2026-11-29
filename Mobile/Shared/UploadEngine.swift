@@ -90,7 +90,8 @@ final class UploadEngine: NSObject, @unchecked Sendable {
     private func step(clientId: String) {
         lock.lock()
         defer { lock.unlock() }
-        guard var upload = try? store.load(clientId: clientId), !upload.completed else { return }
+        // iCloud 行きの録音は、サーバーへ送らない（ICloudUploader が送る。SPEC §4.6）
+        guard var upload = try? store.load(clientId: clientId), !upload.completed, !upload.isICloud else { return }
         let sizes = store.fileSizes(upload)
         if upload.isEmpty(fileSizes: sizes) {
             try? store.delete(clientId: clientId)

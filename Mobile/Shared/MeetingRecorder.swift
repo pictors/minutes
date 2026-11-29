@@ -57,6 +57,8 @@ final class MeetingRecorder {
     private var tickTask: Task<Void, Never>?
     /// 録音が増えた・閉じた・止まった（client_id）
     var onProgress: ((String) -> Void)?
+    /// これから始める録音の送り先（nil は Minutes クラウド。SPEC §4.6）。録音を始めるときに 1 度だけ聞く
+    var destination: (() -> String?)?
 
     init(source: String, store: RecordingStore = .standard) {
         self.source = source
@@ -85,8 +87,9 @@ final class MeetingRecorder {
             try configureSession()
         }
         let now = Date()
-        let upload = MinutesCloudUpload(clientId: MinutesCloudUpload.newClientID(source: source, date: now), source: source,
+        var upload = MinutesCloudUpload(clientId: MinutesCloudUpload.newClientID(source: source, date: now), source: source,
                                         title: title?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty, startedAt: now)
+        upload.destination = destination?()
         try store.create(upload)
         clientId = upload.clientId
         self.title = upload.title

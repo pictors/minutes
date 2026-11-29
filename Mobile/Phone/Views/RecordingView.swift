@@ -88,10 +88,11 @@ struct RecordingView: View {
                 }
                 .buttonStyle(PillButtonStyle(height: 62))
                 .confirmationDialog("録音を止めますか？", isPresented: $confirmingStop, titleVisibility: .visible) {
-                    Button("止めて議事録を作る", role: .destructive) { recorder.stop() }
+                    // iCloud で Mac に届ける録音（SPEC §4.6）は、サーバーへ送らない
+                    Button(model.sendsToICloudNow ? "止めて Mac に届ける" : "止めて議事録を作る", role: .destructive) { recorder.stop() }
                     Button("続ける", role: .cancel) {}
                 } message: {
-                    Text("止めると、録音をサーバーへ送って議事録を作ります。")
+                    Text(model.sendsToICloudNow ? "止めると、録音を iCloud であなたの Mac の Minutes に届けます。" : "止めると、録音をサーバーへ送って議事録を作ります。")
                 }
             }
             .padding(.bottom, 28)

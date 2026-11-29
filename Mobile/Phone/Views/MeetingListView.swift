@@ -167,7 +167,7 @@ struct MeetingListView: View {
                 .animation(Motion.press, value: showingNewMeeting || showingNotice || searching)
             }
             .sheet(isPresented: $showingNotice) {
-                RecordingNoticeView {
+                RecordingNoticeView(iCloud: model.sendsToICloud) {
                     model.noticeAccepted = true
                     showingNotice = false
                     showingNewMeeting = true
@@ -541,6 +541,8 @@ private struct LoadingMeetings: View {
 /// 会議がないとき。Mac のアプリの空の表示と同じく、マークは色を付けず灰色で小さく、ことばは「まだありません」にする
 /// （ブランドを大きく見せるのはログインの画面だけ）。どの会議が並ぶかも書く（Mac で録った会議は、まだ iPhone には出ない）。
 private struct EmptyMeetings: View {
+    @Environment(PhoneModel.self) private var model
+
     var body: some View {
         VStack(spacing: 10) {
             MinutesMark(height: 34, color: .secondary)
@@ -548,7 +550,10 @@ private struct EmptyMeetings: View {
                 .padding(.bottom, 6)
             Text("会議はまだありません")
                 .font(.title3.weight(.semibold))
-            Text("iPhone と Apple Watch で録った会議が、ここに並びます。\nMac の会議は、Mac の設定で同期を入れると出ます。")
+            // アカウントなしで使っているとき（SPEC §4.6）は、録音が Mac に届くことを書く
+            Text(model.isSignedIn
+                 ? "iPhone と Apple Watch で録った会議が、ここに並びます。\nMac の会議は、Mac の設定で同期を入れると出ます。"
+                 : "ここで録った会議は、iCloud であなたの Mac の Minutes に届き、Mac で議事録になります。")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

@@ -56,7 +56,7 @@ enum ICloudCommand {
                 }
             }
             if !parsed.has("unfinished") {
-                try await writer.finish(clientID: clientID, durationSeconds: 0, parts: parts)
+                try await writer.finish(clientID: clientID, durationSeconds: 0, parts: parts, runs: nil)
             }
             Console.out(String(format: "put %@（区切り %d、%d bytes、%.1f 秒）%@", clientID, parts.count, data.count * runCount,
                                Date().timeIntervalSince(started), parsed.has("unfinished") ? " 終わりの印なし" : ""))

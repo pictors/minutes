@@ -23,11 +23,18 @@ final class PhoneModel {
 
     let recorder: MeetingRecorder
     let uploads: UploadEngine
+    /// iCloud で Mac に届ける録音を送る（SPEC §4.6）。iCloud を使えないビルドでは nil
+    let iCloud: ICloudUploader?
+    /// アカウントなしで使う（録音を iCloud で Mac に届ける）と選んだ
+    private(set) var usesICloudWithoutAccount: Bool
     let store: RecordingStore
     /// App 内課金（P6）
     let billing: BillingStore
 
     private static let noticeAcceptedKey = "recordingNoticeAccepted"
+    private static let iCloudNoticeAcceptedKey = "recordingNoticeAcceptedICloud"
+    private static let iCloudOnlyKey = "usesICloudWithoutAccount"
+    private static let sendsToICloudKey = "recordingDestinationICloud"
     private static let discardedKey = "discardedRecordings"
     /// 録音の画面で捨てた録音（client_id → 捨てた時刻）。録音中から区切りを上げているので、サーバーに作りかけの録音が残ることがある
     /// （回線がなくて消せなかった・作る送信が捨てる直前に届いた）。一覧には出さず、サーバーの一覧で見つけるたびに消す。7 日で忘れる
@@ -41,8 +48,23 @@ final class PhoneModel {
         billing = BillingStore()
         isSignedIn = TokenStore.shared.isSignedIn
         user = TokenStore.shared.stored?.user
+        usesICloudWithoutAccount = UserDefaults.standard.bool(forKey: Self.iCloudOnlyKey)
+        weak var owner: PhoneModel?
+        iCloud = ICloudMode.makeSink().map { sink in
+            ICloudUploader(store: store, sink: sink, withBackgroundTime: { work in
+                // 止めてすぐロックしても、いまの送信を終えるまでの時間をもらう
+                let task = await UIApplication.shared.beginBackgroundTask(withName: "icloud-upload")
+                await work()
+                await UIApplication.shared.endBackgroundTask(task)
+            }, onChange: { _ in owner?.reloadLocal() })
+        }
+        owner = self
+        // アカウントなしのときは、サーバーの一覧を待たない
+        meetingsLoaded = !isSignedIn && usesICloudWithoutAccount
+        recorder.destination = { [weak self] in self?.sendsToICloud == true ? MinutesCloudUpload.iCloudDestination : nil }
         recorder.onProgress = { [weak self] clientId in
             self?.uploads.kick(clientId)
+            self?.iCloud?.kick(clientId)
             self?.reloadLocal()
         }
         uploads.onChange = { [weak self] _ in self?.reloadLocal() }
@@ -63,9 +85,53 @@ final class PhoneModel {
     var client: MinutesCloudClient { CloudEnvironment.client() }
 
     /// 録音の告知と送信先の説明に同意したか（最初の録音の前に一度だけ聞く。ガイドライン 2.5.14）。
+    /// 送り先（Minutes のサーバー / 利用者の iCloud）で説明が違うので、送り先ごとに 1 度聞く。
     var noticeAccepted: Bool {
-        get { UserDefaults.standard.bool(forKey: Self.noticeAcceptedKey) }
-        set { UserDefaults.standard.set(newValue, forKey: Self.noticeAcceptedKey) }
+        get { UserDefaults.standard.bool(forKey: sendsToICloud ? Self.iCloudNoticeAcceptedKey : Self.noticeAcceptedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: sendsToICloud ? Self.iCloudNoticeAcceptedKey : Self.noticeAcceptedKey) }
+    }
+
+    // MARK: iCloud で Mac に届ける（SPEC §4.6）
+
+    /// このビルドで iCloud を使えるか（使えなければ、入口も送り先の選択も出さない）
+    var iCloudAvailable: Bool { iCloud != nil }
+
+    /// アプリの中に入れるか（ログイン済みか、アカウントなしで使うと選んだ）
+    var canUseApp: Bool { isSignedIn || (usesICloudWithoutAccount && iCloudAvailable) }
+
+    /// これから始める録音を iCloud に送るか。ログインしていなければ iCloud。ログインしていれば、アカウントの画面で選んだ送り先（既定は Minutes クラウド）
+    var sendsToICloud: Bool {
+        guard iCloudAvailable else { return false }
+        return !isSignedIn || UserDefaults.standard.bool(forKey: Self.sendsToICloudKey)
+    }
+
+    /// いま録っている録音が iCloud 行きか（録音の画面の文を変える）
+    var sendsToICloudNow: Bool {
+        guard let id = recorder.clientId else { return sendsToICloud }
+        return localUploads.first { $0.clientId == id }?.isICloud ?? sendsToICloud
+    }
+
+    /// ログインしているときの送り先を選ぶ。
+    func setSendsToICloud(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Self.sendsToICloudKey)
+    }
+
+    var prefersICloudWhenSignedIn: Bool { UserDefaults.standard.bool(forKey: Self.sendsToICloudKey) }
+
+    /// ログインの画面の「アカウントなしで使う」。
+    func useWithoutAccount() {
+        guard iCloudAvailable else { return }
+        usesICloudWithoutAccount = true
+        UserDefaults.standard.set(true, forKey: Self.iCloudOnlyKey)
+        meetingsLoaded = true
+        signInNotice = nil
+    }
+
+    /// アカウントなしの使い方をやめて、ログインの画面へ戻る（この iPhone の録音は残る）。
+    func showSignIn() {
+        usesICloudWithoutAccount = false
+        UserDefaults.standard.set(false, forKey: Self.iCloudOnlyKey)
+        meetingsLoaded = false
     }
 
     // MARK: 起動
@@ -76,6 +142,7 @@ final class PhoneModel {
         recordingActivity.start()
         reloadLocal()
         uploads.restore()
+        iCloud?.kickAll()
         // Watch にログインを渡す（Watch は受け取った印で録音を直接上げる）
         LoginRelay.shared.activate()
         // App 内課金: 取引（自動更新・ほかの端末での購入・返金）は起動してすぐから聞き、終わっていない取引といまの権利をサーバーへ送る
@@ -93,6 +160,7 @@ final class PhoneModel {
     func becameActive() {
         reloadLocal()
         uploads.kickAll()
+        iCloud?.kickAll()
         Task { await refresh() }
         // 通知の許可は設定のアプリで変えられる（入れたら、APNs に登録する）
         Task { await PushNotifications.shared.refreshAuthorization() }
@@ -199,6 +267,8 @@ final class PhoneModel {
         meetings.contains { item in
             // 録音中の会議は数えない（録っているあいだずっと読み直さない）
             if item.id == recorder.clientId { return false }
+            // iCloud で Mac に届ける録音は、サーバーには現れない（読み直しを続けない）
+            if item.isICloud { return false }
             if let local = item.local, !local.completed, local.lastError == nil { return true }
             if item.local?.completed == true, item.local?.lastError == nil, item.server == nil { return true }
             return ["uploading", "queued", "transcribing", "summarizing"].contains(item.server?.status ?? "")
@@ -404,7 +474,8 @@ final class PhoneModel {
         let passkeyIDs = ((try? await client.passkeys()) ?? []).compactMap(\.credentialIDData)
         let result = try await client.deleteAccount(appleAuthorizationCode: appleAuthorizationCode, appleClientID: Bundle.main.bundleIdentifier)
         for credentialID in passkeyIDs { await PasskeyAuthorization.reportUnknown(credentialID: credentialID) }
-        for upload in localUploads {
+        // iCloud で Mac に届ける録音は、アカウントのものではない（この iPhone と利用者の iCloud にある）ので残す
+        for upload in localUploads where !upload.isICloud {
             uploads.cancel(upload.clientId)
             try? store.delete(clientId: upload.clientId)
         }
@@ -423,7 +494,9 @@ final class PhoneModel {
     /// サーバーの作りかけの録音は、一覧を読み直して見つけたところで消す（いま消せなくても、次に読み直したときに消す）。
     func discardRecording() {
         guard let id = recorder.discard() else { return }
+        let wasICloud = (try? store.load(clientId: id))?.isICloud == true
         uploads.discard(id)
+        if wasICloud { iCloud?.delete(id) }
         discardedRecordings[id] = Date()
         saveDiscarded()
         reloadLocal()
@@ -468,6 +541,8 @@ final class PhoneModel {
             } catch let error as MinutesCloudError where error.status == 404 {}
         }
         uploads.cancel(item.id)
+        // iCloud で Mac に届ける録音は、iCloud からも消す（Mac に取り込み済みの会議は Mac に残る）
+        if item.local?.isICloud == true { iCloud?.delete(item.id) }
         try? store.delete(clientId: item.id)
         // 書き出しの写し（一時フォルダ）も消す
         AudioExport.clear()
@@ -494,7 +569,11 @@ final class PhoneModel {
     }
 
     func retryUpload(_ item: MeetingItem) {
-        uploads.retry(item.id)
+        if item.local?.isICloud == true {
+            iCloud?.kick(item.id)
+        } else {
+            uploads.retry(item.id)
+        }
     }
 
     func localAudioURL(_ item: MeetingItem) -> URL? {

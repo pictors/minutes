@@ -799,7 +799,8 @@ private struct ProgressCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
-            if !state.isError, item.local?.stopped != false || item.server != nil {
+            // iCloud で Mac に届ける録音には、サーバーの進み具合（送る → 文字起こし → 議事録）を出さない
+            if !state.isError, !item.isICloud, item.local?.stopped != false || item.server != nil {
                 HStack(spacing: 6) {
                     ForEach(Array(["送る", "文字起こし", "議事録"].enumerated()), id: \.offset) { index, title in
                         VStack(alignment: .leading, spacing: 6) {

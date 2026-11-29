@@ -148,6 +148,26 @@ struct SignInView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .animation(Motion.layout, value: codeSent)
+
+                // アカウントなしで使う: 録音を、あなたの iCloud であなたの Mac に届ける（SPEC §4.6）。iCloud を使えるビルドでだけ出す
+                if model.iCloudAvailable, !codeSent {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Divider().padding(.vertical, 8)
+                        Button {
+                            model.useWithoutAccount()
+                        } label: {
+                            Label("アカウントなしで使う", systemImage: "icloud")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(QuietPillButtonStyle(height: 54))
+                        .accessibilityIdentifier("signIn.withoutAccount")
+                        Text("録音を、あなたの iCloud であなたの Mac の Minutes に届け、Mac で議事録にします。契約は要りません。この iPhone で議事録を読むには、アカウントと Minutes Pro が要ります。")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 20)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 32)

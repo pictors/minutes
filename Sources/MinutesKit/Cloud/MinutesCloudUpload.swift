@@ -77,6 +77,33 @@ public struct MinutesCloudUpload: Codable, Sendable, Equatable {
     public var completed: Bool
     /// 最後の失敗（表示用。うまくいったら消す）
     public var lastError: String?
+    /// 送り先。nil は Minutes クラウド、`iCloudDestination` は利用者の iCloud（Mac の Minutes が取りに来る。SPEC §4.6）。
+    /// 録音を始めたときに決め、あとから変えない（iCloud 行きの録音が、あとのログインでサーバーに上がらないようにする）。
+    public var destination: String?
+    /// iCloud 行き: 録音のレコードを置いた
+    public var iCloudBegun: Bool?
+    /// iCloud 行き: Mac が受け取った日時
+    public var iCloudReceivedAt: Date?
+    /// iCloud 行き: この日時を過ぎたら、iCloud の音声を消してよい（Mac が決める）
+    public var iCloudPurgeAfter: Date?
+    /// iCloud 行き: iCloud の音声が消えた（端末の録音は残る）
+    public var iCloudAudioPurged: Bool?
+
+    public static let iCloudDestination = "icloud"
+    /// iCloud 行きの録音中の区切り（約 4 分。レコードの数を抑える）と、区切りの上限（約 17 分）
+    public static let iCloudMinimumPartBytes = 1_000_000
+    public static let iCloudMaximumPartBytes = 4_000_000
+    /// Mac に届かないままの音声を iCloud に置いておく日数
+    public static let iCloudUnreceivedDays = 30
+
+    public var isICloud: Bool { destination == Self.iCloudDestination }
+
+    /// iCloud の音声を消してよいか（Mac が決めた日時を過ぎた、または届かないまま 30 日）。
+    public func iCloudAudioIsDue(now: Date = Date()) -> Bool {
+        guard isICloud, completed, iCloudAudioPurged != true else { return false }
+        if let purgeAfter = iCloudPurgeAfter { return purgeAfter <= now }
+        return iCloudReceivedAt == nil && now.timeIntervalSince(startedAt) > Double(Self.iCloudUnreceivedDays) * 86_400
+    }
 
     public init(clientId: String, source: String, title: String? = nil, startedAt: Date, timeZone: String = TimeZone.current.identifier, language: String? = nil) {
         self.clientId = clientId

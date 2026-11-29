@@ -6,4 +6,7 @@ SWIFT_VERSION = 6.0
 IPHONEOS_DEPLOYMENT_TARGET = 26.0
 WATCHOS_DEPLOYMENT_TARGET = 26.0
 CODE_SIGN_STYLE = Automatic
+// iCloud で Mac に届ける（SPEC §4.6）を出すか。iCloud の entitlements を入れたビルドだけ YES にする
+// （entitlements のないアプリは、CloudKit のコンテナを作った時点で落ちる）。シミュレータでは、開発のビルドの偽の iCloud（MINUTES_ICLOUD_FAKE_DIR）だけを使う。
+MINUTES_ICLOUD = NO
 #include? "Signing.xcconfig"
