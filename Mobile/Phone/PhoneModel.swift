@@ -382,6 +382,8 @@ final class PhoneModel {
 
     private func signedOutLocally() {
         TokenStore.shared.clear()
+        // 書き出しの写し（一時フォルダ）を、ログアウト・アカウントの削除のあとに残さない
+        AudioExport.clear()
         isSignedIn = false
         user = nil
         account = nil
@@ -467,6 +469,8 @@ final class PhoneModel {
         }
         uploads.cancel(item.id)
         try? store.delete(clientId: item.id)
+        // 書き出しの写し（一時フォルダ）も消す
+        AudioExport.clear()
         reloadLocal()
     }
 
@@ -497,5 +501,20 @@ final class PhoneModel {
         guard let upload = item.local, let run = upload.runs.first else { return nil }
         let url = store.runURL(upload, run)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    /// 書き出せる音声（SPEC §5.7）: この iPhone にある走のファイル（録った順）。なければ、サーバーで処理の終わった録音の音声。
+    /// 録音中の会議（ファイルに書き足している）と、同期した Mac の会議（音声を送らない）は書き出せない。プランに依らない。
+    func audioExportSource(_ item: MeetingItem) -> (runs: [URL], remoteID: String?)? {
+        if item.id == recorder.clientId || item.isMacMeeting { return nil }
+        if let upload = item.local {
+            let runs = upload.runs.sorted { $0.index < $1.index }.map { store.runURL(upload, $0) }.filter { url in
+                let size = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber
+                return (size?.intValue ?? 0) > 0
+            }
+            if !runs.isEmpty { return (runs, nil) }
+        }
+        if item.isDone, item.server?.audioDeleted != true, let id = item.server?.id { return ([], id) }
+        return nil
     }
 }

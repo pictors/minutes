@@ -123,7 +123,7 @@ struct PlanView: View {
 
     private var statusLines: [String] {
         guard isPro else {
-            return ["録音・一覧・再生・削除は無料で使えます。文字起こしと議事録（Minutes クラウド）は Pro で使えます。"]
+            return ["録音・一覧・再生・削除と、音声の書き出しは無料で使えます。文字起こしと議事録（Minutes クラウド）は Pro で使えます。"]
         }
         if entitlement?.source == "manual" {
             if let end = entitlement?.expiresAt { return ["\(Self.date(end))まで使えます（手で設定したプラン）。"] }

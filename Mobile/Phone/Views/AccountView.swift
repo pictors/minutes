@@ -271,7 +271,7 @@ struct AccountView: View {
                             .foregroundStyle(.secondary)
                     }
                     if account.plan != "pro" {
-                        Text("無料のアカウントでは、録音を議事録にできません。")
+                        Text("無料のアカウントでは、録音を議事録にできません。録った音声は、会議の「⋯」から書き出せます。")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

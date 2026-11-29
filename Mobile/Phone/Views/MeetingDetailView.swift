@@ -28,6 +28,8 @@ struct MeetingDetailView: View {
     @State private var titleDraft = ""
     @State private var editingSpeakers = false
     @State private var sharing = false
+    /// 音声の書き出し（プランに依らない）
+    @State private var exporter = AudioExporter()
     /// 読み込んだ結果、議事録がなかった（要約しなかった会議）
     @State private var summaryMissing = false
     @State private var tab: Tab = .minutes
@@ -160,6 +162,7 @@ struct MeetingDetailView: View {
                     .presentationBackground(Surface.page)
             }
         }
+        .audioExport(exporter)
         .task(id: item?.server?.status) { await load() }
         .refreshable {
             // 引き下げの仕事は、録音を読み直して画面が描き直されると取り消されることがある（PhoneModel.refresh と同じ）。
@@ -184,6 +187,7 @@ struct MeetingDetailView: View {
             renaming = false
             confirmingDelete = false
             searchFocused = false
+            exporter.reset()
             player.pause()
         }
         .onDisappear { player.stop() }
@@ -560,6 +564,15 @@ struct MeetingDetailView: View {
                     } label: {
                         Label("リンクで共有…", systemImage: "link")
                     }
+                }
+                if let item, model.audioExportSource(item) != nil {
+                    Button {
+                        player.pause()
+                        exporter.start(item, model: model)
+                    } label: {
+                        Label("音声を書き出す…", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(exporter.isPreparing)
                 }
                 if item?.canDelete == true {
                     Button(role: .destructive) {
