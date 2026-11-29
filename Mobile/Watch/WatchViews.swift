@@ -25,7 +25,7 @@ struct WatchRootView: View {
         .tint(Palette.periwinkle)
         .sensoryFeedback(trigger: model.recorder.isActive) { _, active in active ? .start : .stop }
         .sheet(isPresented: $showingNotice) {
-            WatchNoticeView {
+            WatchNoticeView(iCloud: model.sendsToICloud) {
                 model.noticeAccepted = true
                 showingNotice = false
                 start()
@@ -66,7 +66,22 @@ struct WatchRootView: View {
                     .disabled(starting)
                     .accessibilityLabel("録音を始める")
 
-                    if !model.isSignedIn && CloudEnvironment.uploadsAllowed {
+                    // 送り先（SPEC §4.6）: この Watch だけで、iCloud で Mac に届ける形を選べる（iCloud を使えるビルドでだけ出す）
+                    if model.iCloudAvailable {
+                        Toggle(isOn: Binding(get: { model.sendsToICloud }, set: { model.setSendsToICloud($0) })) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("iCloud で Mac へ")
+                                    .font(.footnote.weight(.semibold))
+                                Text(model.sendsToICloud ? "Mac で議事録にします" : "切: Minutes クラウドへ")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .padding(10)
+                        .cardBackground(cornerRadius: 14)
+                        .disabled(model.recorder.isActive)
+                    }
+                    if !model.isSignedIn && CloudEnvironment.uploadsAllowed && !model.sendsToICloud {
                         Label("iPhone の Minutes でログインすると、録音を送れます", systemImage: "iphone")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
@@ -166,6 +181,8 @@ private struct WatchRecordingRow: View {
 
 /// 最初の録音の前に一度だけ: 参加者への告知と、音声の送り先（ガイドライン 2.5.14）。
 struct WatchNoticeView: View {
+    /// 録音を iCloud で Mac に届ける（Minutes のサーバーには送らない。SPEC §4.6）
+    var iCloud = false
     let onAccept: () -> Void
 
     var body: some View {
@@ -174,7 +191,9 @@ struct WatchNoticeView: View {
                 Text("録音の前に")
                     .font(.headline)
                 Label("録音することを参加者に伝え、了承を得てください。", systemImage: "person.2.wave.2.fill")
-                Label("音声は Minutes のサーバーに送り、文字起こしと議事録を作ります。音声は 30 日で消えます。", systemImage: "icloud.and.arrow.up.fill")
+                Label(iCloud
+                      ? "音声は、あなたの iCloud に置き、あなたの Mac の Minutes が受け取って議事録にします。Minutes のサーバーには送りません。iCloud の音声は、Mac が受け取ってから数日で消えます。"
+                      : "音声は Minutes のサーバーに送り、文字起こしと議事録を作ります。音声は 30 日で消えます。", systemImage: "icloud.and.arrow.up.fill")
                     .foregroundStyle(.secondary)
                 Button("わかりました", action: onAccept)
                     .buttonStyle(FilledPillButtonStyle(height: 40))
@@ -329,7 +348,7 @@ struct WatchRecordingDetailView: View {
                     }
                 }
             } message: {
-                Text("この Watch とサーバーから消します。元に戻せません。")
+                Text(upload.isICloud ? "この Watch と iCloud から消します。元に戻せません。" : "この Watch とサーバーから消します。元に戻せません。")
             }
             .onDisappear { player.stop() }
         } else {

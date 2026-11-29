@@ -14,16 +14,30 @@ final class WatchModel {
     let recorder: MeetingRecorder
     let uploads: UploadEngine
     let store: RecordingStore
+    /// iCloud で Mac に届ける録音を送る（SPEC §4.6）。iCloud を使えないビルドでは nil
+    let iCloud: ICloudUploader?
+    /// これから始める録音を、iCloud で Mac に届けるか（この Watch で選ぶ。iPhone がなくても選べる）
+    private(set) var sendsToICloud: Bool
 
     private static let noticeAcceptedKey = "recordingNoticeAccepted"
+    private static let iCloudNoticeAcceptedKey = "recordingNoticeAcceptedICloud"
+    private static let sendsToICloudKey = "recordingDestinationICloud"
 
     init(store: RecordingStore = .standard) {
         self.store = store
         recorder = MeetingRecorder(source: "watch", store: store)
         uploads = UploadEngine(store: store) { CloudEnvironment.client() }
         isSignedIn = TokenStore.shared.isSignedIn
+        weak var owner: WatchModel?
+        iCloud = ICloudMode.makeSink().map { sink in
+            ICloudUploader(store: store, sink: sink, onChange: { _ in owner?.reload() })
+        }
+        sendsToICloud = iCloud != nil && UserDefaults.standard.bool(forKey: Self.sendsToICloudKey)
+        owner = self
+        recorder.destination = { [weak self] in self?.sendsToICloud == true ? MinutesCloudUpload.iCloudDestination : nil }
         recorder.onProgress = { [weak self] clientId in
             self?.uploads.kick(clientId)
+            self?.iCloud?.kick(clientId)
             self?.reload()
         }
         uploads.onChange = { [weak self] _ in self?.reload() }
@@ -31,15 +45,27 @@ final class WatchModel {
     }
 
     /// 録音の告知と送り先の説明に同意したか（最初の録音の前に一度だけ）。
+    /// 送り先（Minutes のサーバー / 利用者の iCloud）で説明が違うので、送り先ごとに 1 度聞く。
     var noticeAccepted: Bool {
-        get { UserDefaults.standard.bool(forKey: Self.noticeAcceptedKey) }
-        set { UserDefaults.standard.set(newValue, forKey: Self.noticeAcceptedKey) }
+        get { UserDefaults.standard.bool(forKey: sendsToICloud ? Self.iCloudNoticeAcceptedKey : Self.noticeAcceptedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: sendsToICloud ? Self.iCloudNoticeAcceptedKey : Self.noticeAcceptedKey) }
+    }
+
+    /// このビルドで iCloud を使えるか（使えなければ、送り先の選択を出さない）
+    var iCloudAvailable: Bool { iCloud != nil }
+
+    /// 送り先を選ぶ（これから始める録音から。録った録音の送り先は変わらない）。
+    func setSendsToICloud(_ enabled: Bool) {
+        guard iCloudAvailable else { return }
+        sendsToICloud = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.sendsToICloudKey)
     }
 
     func onLaunch() {
         recoverUnfinished()
         reload()
         uploads.restore()
+        iCloud?.kickAll()
         LoginRelay.shared.activate()
         #if DEBUG
         autoRecordIfRequested()
@@ -84,6 +110,7 @@ final class WatchModel {
     func becameActive() {
         reload()
         uploads.kickAll()
+        iCloud?.kickAll()
     }
 
     private func loginChanged() {
@@ -109,8 +136,11 @@ final class WatchModel {
     }
 
     /// この Watch とサーバーから消す。サーバーで消せなければ（回線など）、この Watch の録音も残して誤りを返す。
+    /// iCloud で Mac に届ける録音は、iCloud からも消す（いま消せなければ覚えて、次のきっかけで消す。Mac に取り込み済みの会議は Mac に残る）。
     func delete(_ upload: MinutesCloudUpload) async throws {
-        if let serverId = upload.serverId {
+        if upload.isICloud {
+            iCloud?.delete(upload.clientId)
+        } else if let serverId = upload.serverId {
             do {
                 try await CloudEnvironment.client().deleteRecording(id: serverId)
             } catch let error as MinutesCloudError where error.status == 404 {
@@ -123,7 +153,11 @@ final class WatchModel {
     }
 
     func retry(_ upload: MinutesCloudUpload) {
-        uploads.retry(upload.clientId)
+        if upload.isICloud {
+            iCloud?.kick(upload.clientId)
+        } else {
+            uploads.retry(upload.clientId)
+        }
     }
 
     func runURLs(_ upload: MinutesCloudUpload) -> [URL] {
@@ -133,6 +167,16 @@ final class WatchModel {
     /// 一覧と詳細に出す状態。
     func status(_ upload: MinutesCloudUpload) -> String {
         if upload.clientId == recorder.clientId { return "録音中" }
+        // iCloud で Mac に届ける録音（SPEC §4.6）
+        if upload.isICloud {
+            if !upload.completed {
+                if let error = upload.lastError { return "送れていません: \(error)" }
+                return upload.stopped ? "iCloud に送っています" : "録音中"
+            }
+            if upload.iCloudReceivedAt != nil { return "Mac が受け取りました。議事録は Mac の Minutes にあります" }
+            if upload.iCloudAudioPurged == true { return "この Watch に保存（Mac に届かないまま 30 日がたち、iCloud の音声を消しました）" }
+            return "iCloud に送りました。Mac の Minutes を開くと議事録になります"
+        }
         if upload.completed { return upload.lastError ?? "送りました。議事録は iPhone で見られます" }
         if !CloudEnvironment.uploadsAllowed { return "この Watch に保存（シミュレータからは本番に送りません）" }
         if !isSignedIn { return "iPhone の Minutes でログインすると送ります" }
@@ -156,6 +200,18 @@ final class WatchModel {
         }
         if upload.lastError != nil {
             return RecordingState(text: text, short: "送れていません", tint: Palette.rose, systemImage: "exclamationmark.triangle.fill", isBusy: false)
+        }
+        if upload.isICloud {
+            if !upload.completed {
+                return RecordingState(text: text, short: "iCloud に送っています", tint: Palette.periwinkle, systemImage: "icloud.and.arrow.up.fill", isBusy: true)
+            }
+            if upload.iCloudReceivedAt != nil {
+                return RecordingState(text: text, short: "Mac が受け取りました", tint: Palette.mint, systemImage: "checkmark.icloud.fill", isBusy: false)
+            }
+            if upload.iCloudAudioPurged == true {
+                return RecordingState(text: text, short: "この Watch に保存", tint: .secondary, systemImage: "internaldrive", isBusy: false)
+            }
+            return RecordingState(text: text, short: "Mac を待っています", tint: Palette.periwinkle, systemImage: "icloud.fill", isBusy: false)
         }
         if upload.completed {
             return RecordingState(text: text, short: "送りました", tint: Palette.mint, systemImage: "checkmark.circle.fill", isBusy: false)
