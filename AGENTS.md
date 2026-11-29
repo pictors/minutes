@@ -21,6 +21,7 @@ swift build -c release --product minutes-cli # 60 分録音や CER 計算は rel
 scripts/build-cli.sh                         # CLI の release ビルド + 署名（.env / 環境変数の CODESIGN_IDENTITY で固定 ID 署名すると TCC 許可が持続する）
 scripts/build-app.sh                         # Minutes.app を組み立てて署名 → open .build/Minutes.app
 scripts/build-app.sh --install               # 組み立てて /Applications/Minutes.app へ移す（Minutes の起動中は中止。API キーは Keychain から読む）
+PROVISIONING_PROFILE=<開発用のプロファイル> scripts/build-app.sh   # iCloud からの取り込み（SPEC §4.6）を入れて組み立てる（.env にも書ける。配布用は DEVELOPER_ID_PROFILE。なければ iCloud を入れず、設定の項目も出ない）
 (cd Mobile && xcodebuild -project Minutes.xcodeproj -scheme Minutes -destination 'generic/platform=iOS Simulator' -derivedDataPath ../.build/xcode build)   # iPhone と Watch のアプリをシミュレータ向けに（署名は「Sign to Run Locally」。CODE_SIGNING_ALLOWED=NO にすると裏の送信が動かない）
 (cd Mobile && TEST_RUNNER_MINUTES_CLOUD_BASE_URL=<手元のサーバー> TEST_RUNNER_MINUTES_CLOUD_TOKEN=<印> xcodebuild -project Minutes.xcodeproj -scheme Minutes -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath ../.build/xcode test -only-testing:MinutesTests)   # App 内課金を StoreKit Testing in Xcode で通す（買う・返金・復元。無料の利用者で、Xcode の署名を受ける手元のサーバーが要る。なければ飛ばす）
 swift scripts/build-mobile-brand.swift       # iPhone と Watch のアイコン・起動画面の素材を、ロゴの輪郭から描き直す（Mobile/*/Assets.xcassets）
@@ -62,6 +63,7 @@ CLI の実行例（release ビルド後、バイナリは `.build/release/minute
 .build/release/minutes-cli process recordings/2026-09-16_weekly --summary-provider claude-code   # 要約の手段: codex（既定）/ claude-code / anthropic / minutes-cloud / none
 .build/release/minutes-cli account login --email you@example.com      # Minutes クラウド（SPEC §5.6）のログイン。--provider minutes と --summary-provider minutes-cloud で使う
 .build/release/minutes-cli pull --db <試し用の DB> --audio-root <フォルダ> --export-dir <フォルダ>   # iPhone・Watch で録った会議をサーバーから取り込む（SPEC §4.5）。--db を省くとアプリの DB に入るので、試すときは必ず付ける
+<プロファイルを入れて署名したバンドル>/Contents/MacOS/minutes-cli icloud pull --db <試し用の DB> --audio-root <フォルダ>   # iPhone・Watch の録音を iCloud から取り込む（SPEC §4.6）。iCloud の entitlements がある実行ファイルでだけ働く（ふつうの minutes-cli は断る）。`icloud put <音声>` で、端末と同じ型の録音を置ける
 .build/release/minutes-cli sync --db <試し用の DB> --export-dir <フォルダ>   # この Mac の会議を Minutes クラウドへ同期する（SPEC §5.6、iPhone で読める）。--db を省くとアプリの会議をすべて送るので、試すときは必ず --db と手元のサーバー（MINUTES_CLOUD_BASE_URL・MINUTES_CLOUD_TOKEN）を付ける
 .build/release/minutes-cli actions <会議の ID> --db <試し用の DB> [--done <やることの ID>] --sync   # やることの済みを見る・付ける・iPhone と合わせる（SPEC §5.6）。試すときは --db と手元のサーバーを付ける
 
@@ -83,7 +85,7 @@ python3 scripts/make-fixtures.py
 ## レイアウト
 
 ```
-Sources/MinutesKit/          機種に依らない型・JSON・ログ・Minutes クラウドのサーバーとのやり取り（依存なし。macOS・iOS・watchOS。MinutesCore が @_exported で含める）。要約の文と担当の中の話者の見せ方は Summarize/SummarySpeakerText（Mac・iPhone で共有。サーバー（非公開）の共有のページと同じ決まりで、例の表 Tests/MinutesCoreTests/Fixtures/summary-speaker-text-cases.json をサーバーのテストにも写す。変えるときは両方をそろえる）。要約が付ける題名の整え方は Summarize/SummaryTitle（題名を付けずに録った会議、SPEC §8.1。サーバーの iPhone・Watch の会議の題名付けと同じ決まりで、例の表 Tests/MinutesCoreTests/Fixtures/summary-title-cases.json をサーバーのテストにも写す）
+Sources/MinutesKit/          機種に依らない型・JSON・ログ・Minutes クラウドのサーバーとのやり取り（依存なし。macOS・iOS・watchOS。MinutesCore が @_exported で含める）。iCloud に置く録音の型と書く側は Cloud/ICloudRecording（`ICloudSchema`・`ICloudRecordingWriter`。SPEC §4.6。本番の型は足すだけで消せない）。要約の文と担当の中の話者の見せ方は Summarize/SummarySpeakerText（Mac・iPhone で共有。サーバー（非公開）の共有のページと同じ決まりで、例の表 Tests/MinutesCoreTests/Fixtures/summary-speaker-text-cases.json をサーバーのテストにも写す。変えるときは両方をそろえる）。要約が付ける題名の整え方は Summarize/SummaryTitle（題名を付けずに録った会議、SPEC §8.1。サーバーの iPhone・Watch の会議の題名付けと同じ決まりで、例の表 Tests/MinutesCoreTests/Fixtures/summary-title-cases.json をサーバーのテストにも写す）
 Sources/MinutesCore/         UI 非依存のロジック（CLI と App の両方から使う）
   Audio/                     ProcessTap, MicCapture（入力デバイス指定・一覧）, TrackPipeline（整合・欠落補完・AAC/WAV）, RecordingSession, AudioProcessList, AudioImport（外部の録音の取り込み、SPEC §4.4）
   Transcription/             BatchTranscriber 実装（ElevenLabs / OpenAI / Local）, SpeechAnalyzer ラッパ（録音中の言語の切り替え）, MeetingLanguage（会議の言語と自動判定）, TrackMerger, TranscriptDocument
@@ -92,7 +94,7 @@ Sources/MinutesCore/         UI 非依存のロジック（CLI と App の両方
   Store/                     GRDB レコード・スキーマ・Store・音声保持、サーバーからの取り込みの記録（CloudImport）、やることの済みの送る列と読んだところ（CloudActionChecks）、取り込んだ会議を直した題名・話者の名前の送る列と当て方（CloudMeetingEdits）
   Session/                   SessionStateMachine、MeetingSessionController、VoiceSampleExtractor
   Pipeline/                  PostProcessPipeline（8 ステップ、pipeline_runs で再開）、PostProcessingQueue
-  Library/                   MeetingDetailModel（会議詳細のデータ・操作。DB を監視して画面へ反映）、BackgroundVoices（背景の声の音量・候補・除外）、CloudMeetingImport（iPhone・Watch の会議をサーバーから取り込む、SPEC §4.5）、CloudActionSync（やることの済みを iPhone・ほかの Mac と合わせる、SPEC §5.6）、CloudEditSync（題名・話者の名前を iPhone・ほかの Mac と合わせる、SPEC §5.6）
+  Library/                   MeetingDetailModel（会議詳細のデータ・操作。DB を監視して画面へ反映）、BackgroundVoices（背景の声の音量・候補・除外）、CloudMeetingImport（iPhone・Watch の会議をサーバーから取り込む、SPEC §4.5）、CloudActionSync（やることの済みを iPhone・ほかの Mac と合わせる、SPEC §5.6）、CloudEditSync（題名・話者の名前を iPhone・ほかの Mac と合わせる、SPEC §5.6）、ICloudMeetingImport と CloudKitRecordingSource（iPhone・Watch の録音を利用者の iCloud から取り込む、SPEC §4.6。CloudKit は `ICloudAvailability.isEntitled` のときだけ触る。entitlements のない実行ファイルは CKContainer を作った時点で落ちる）
   Summarize/                 MinutesSummary、CodexSummarizer、ClaudeCodeSummarizer（claude -p）、ClaudeSummarizer（API）、Resources/Prompts/summarize_ja.md
   Export/                    MeetingExporter、ExportManifest、SyncTarget（LocalDirectory）
 Sources/minutes-cli/         評価・検証用の CLI（Info.plist をリンカで埋め込む）

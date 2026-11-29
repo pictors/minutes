@@ -99,6 +99,12 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var confirmBeforeAutoStart: Bool = false
     /// この Mac の会議を Minutes クラウドに同期するか（P7。既定は切。入れると、これまでの会議も送る。ログインしているときだけ働く）
     public var syncMeetingsToMinutesCloud: Bool = false
+    /// iPhone・Apple Watch の録音を、利用者の iCloud から取り込むか（SPEC §4.6。既定は切。iCloud を使えるビルドでだけ働く）
+    public var importFromICloud: Bool = false
+    /// 取り込んだあと、iCloud の音声を残す日数（0 は受け取ったらすぐ消す。SPEC §4.6）
+    public var iCloudAudioRetentionDays: Int = 7
+    /// 選べる日数（設定の画面）
+    public static let iCloudAudioRetentionChoices = [0, 3, 7, 30]
     public var silenceTimeoutSeconds: Double = 180
     public var keytermsAutoLearn: Bool = true
     /// 新しい会議の言語（2026-10-07）。自動はライブ字幕を日本語で始め、会議のあとで英語の会議かを判定する。
@@ -153,6 +159,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
         confirmBeforeAutoStart = try container.decodeIfPresent(Bool.self, forKey: .confirmBeforeAutoStart) ?? defaults.confirmBeforeAutoStart
         silenceTimeoutSeconds = try container.decodeIfPresent(Double.self, forKey: .silenceTimeoutSeconds) ?? defaults.silenceTimeoutSeconds
         syncMeetingsToMinutesCloud = try container.decodeIfPresent(Bool.self, forKey: .syncMeetingsToMinutesCloud) ?? defaults.syncMeetingsToMinutesCloud
+        importFromICloud = try container.decodeIfPresent(Bool.self, forKey: .importFromICloud) ?? defaults.importFromICloud
+        iCloudAudioRetentionDays = max(0, try container.decodeIfPresent(Int.self, forKey: .iCloudAudioRetentionDays) ?? defaults.iCloudAudioRetentionDays)
         keytermsAutoLearn = try container.decodeIfPresent(Bool.self, forKey: .keytermsAutoLearn) ?? defaults.keytermsAutoLearn
         // 会議の言語を持つ前は、ライブ字幕のロケール（live_locale）だけを選べた。英語にしていたら英語の会議として引き継ぐ
         let legacyLiveLocale = try? decoder.container(keyedBy: LegacyKeys.self).decodeIfPresent(String.self, forKey: .liveLocale)

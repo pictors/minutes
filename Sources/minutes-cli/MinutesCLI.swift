@@ -27,6 +27,7 @@ struct MinutesCLI {
             case "bench": try BenchCommand.run(rest)
             case "account": try await AccountCommand.run(rest)
             case "pull": try await PullCommand.run(rest)
+            case "icloud": try await ICloudCommand.run(rest)
             case "sync": try await SyncCommand.run(rest)
             case "actions": try await ActionsCommand.run(rest)
             case "help", "--help", "-h": printUsage()

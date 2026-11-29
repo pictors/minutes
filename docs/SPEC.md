@@ -158,6 +158,23 @@ iPhone か Apple Watch で録って、サーバーで文字起こしと議事録
 - Mac でやり直すとき: 会議の言語を変えると（§5.5）、そこからはこの Mac の手段で文字起こしと要約をやり直す（`cloud_processed` を外す）。要約だけの作り直し（「要約を更新」）も、この Mac の要約の手段を使う。
 - まだ扱わないもの: サーバーの音声の保存期間（30 日）を過ぎた会議、サーバーの一覧の新しい 100 件より古い会議、カレンダーの予定との対応付け、取り込むかどうかの設定。
 
+
+### 4.6 iCloud からの取り込み（2026-11-29）
+
+iPhone か Apple Watch の Minutes で録った音声を、利用者自身の iCloud（CloudKit のプライベート DB）から受け取り、この Mac の手段（§5、§8.1）で議事録にする。Minutes のアカウントも契約も要らず、Minutes のサーバーは通らない（§5.7 の「iCloud で Mac に届ける」）。議事録を iPhone へ返すこと・題名や話者の名前の同期は、この経路ではしない（Minutes クラウドの同期、§5.6）。
+
+- 使えるビルド: iCloud の entitlements とプロビジョニングプロファイルの入ったビルド（公式の版）だけ。コンテナ（`iCloud.jp.pictors.minutes`）は開発元のチームに結び付くので、`swift run`・`swift test`・minutes-cli・プロファイルのないビルド・フォークでは使えない。entitlements のない実行ファイルは CloudKit のコンテナを作った時点で落ちるので、必ず先に見分ける（`ICloudAvailability.isEntitled`）。使えないビルドでは設定の項目もメニューも出さない。Developer ID のプロファイルが許す環境は Production だけ。
+- 設定: 設定 > 録音 の「iPhone・Apple Watch の録音を iCloud から取り込む」（既定は切）と「iCloud の音声を残す期間」（受け取ったらすぐ消す / 3 日 / 7 日（既定）/ 30 日）。同じ Apple Account の iCloud にサインインしている必要がある。
+- iCloud に置くもの（型は `MinutesKit` の `ICloudSchema`。本番の型は足すだけで消せないので、変えるときは版 `schema` を上げる）: ゾーン `Recordings` に、録音 1 つの `Recording`（名前は端末の録音の ID。`schema`・`source`・`startedAt`・`title`・`finished`・`durationSeconds`・`parts`（区切りの一覧の JSON）・`runs`・`claimedBy`・`claimedAt`・`receivedAt`・`purgeAfter`）と、音声の区切り 1 つの `RecordingPart`（名前は `<録音の ID>.<走>.<位置>`。`recording`（親を消すと一緒に消える参照）・`run`・`offset`・`size`・`sha256`・`data`）。区切りは 1〜4 MB。端末は録音中に区切りを置き、止めたときに残りと終わりの印（`finished` と `parts`）を置く。
+- いつ: サーバーからの取り込み（§4.5）と同じきっかけ（起動時・10 分ごと・アプリを前に出したとき・メニュー）と、設定を入れたとき。
+- 取り込み（`ICloudMeetingImport`）: ゾーンの変更を前回の続き（変更トークン、`cloud_state`）から読む。変更を読むときは音声の欄を頼まない（読むだけでは音声を落とさない）。終わりの印が付き、まだ取り込んでいない録音について、区切りを落として大きさと SHA-256 を照らし、走の順・位置の順につないで 1 本にする。そろわない・合わない録音は取り込まずに覚え、間をあけて試す（§4.5 と同じ間）。ゾーンがまだなければ 0 件。続きの印が古すぎれば最初から読み直す。
+- 会議の形: 外部の録音の取り込み（§4.4）と同じ（`system_16k.wav` と `system.m4a`、全体を 1 本の system トラック。走のあいだの中断の時間は詰まる）。`platform` は `iphone` / `watch`。**サーバー処理済みの印（`cloud_processed`）は付けず、この Mac の手段で文字起こしと要約をする。** 題名がなければ仮の題名（「iPhone の録音」「Apple Watch の録音」）にして、要約に題名を付けさせる（§8.1、`title_auto`）。言語は自動、プライバシーは設定の既定。
+- 二重に取り込まない: 取り込みの記録（`icloud_imports`。会議を消しても残す）。会議の行・後処理の依頼・取り込みの記録は 1 つの書き込みで作る。
+- Mac が 2 台あるとき: 取り込む前に、録音に「取り込みを始めた Mac」の印（`claimedBy`）を「変わっていなければ書く」で付け、先に付けた 1 台だけが取り込む。受け取った印（`receivedAt`）のある録音を、ほかの Mac は取り込まない。印を付けたまま止まった Mac に備え、1 時間より古い印は無いものとして扱う。
+- iCloud の音声: 取り込み終えたら `receivedAt` と `purgeAfter`（残す期間のあと）を書き、その日時を過ぎた録音の区切りを iCloud から消す（録音のレコードは残す。この Mac の会議と、録った端末の録音は残る）。
+- 回線・iCloud のアカウント・混雑・一時的な制限（使い始めのコンテナでは、保存が容量の超過として断られることがある）では途中でやめ、続きの印を進めずに次の取り込みで続ける。
+- 確かめ用: `minutes-cli icloud`（`status`・`put`・`pull`・`show`・`delete`。プロファイルを入れて署名したバンドルの中に置いた minutes-cli でだけ働く）。
+
 ---
 
 ## 5. 文字起こしと話者分離
