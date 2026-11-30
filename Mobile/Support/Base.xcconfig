@@ -1,15 +1,15 @@
 // Minutes の iPhone と Watch のアプリの共通の設定（製品版の P4）。
 // 署名のチーム ID は Signing.xcconfig（git に入れない。Signing.xcconfig.example を写して作る）で入れる。シミュレータでは要らない。
-MARKETING_VERSION = 1.1
-CURRENT_PROJECT_VERSION = 6
+MARKETING_VERSION = 1.2
+CURRENT_PROJECT_VERSION = 7
 SWIFT_VERSION = 6.0
 IPHONEOS_DEPLOYMENT_TARGET = 26.0
 WATCHOS_DEPLOYMENT_TARGET = 26.0
 CODE_SIGN_STYLE = Automatic
 // iCloud で Mac に届ける（SPEC §4.6）を出すか。iCloud の entitlements を入れたビルドだけ YES にする
-// （entitlements のないアプリは、CloudKit のコンテナを作った時点で落ちる）。iPhone のアプリは Support/Phone.entitlements に iCloud がある。
+// （entitlements のないアプリは、CloudKit のコンテナを作った時点で落ちる）。iPhone のアプリは Support/Phone.entitlements、Watch のアプリは Support/Watch.entitlements に iCloud がある。
 // シミュレータでは、開発のビルドの偽の iCloud（MINUTES_ICLOUD_FAKE_DIR）だけを使う。
 MINUTES_ICLOUD = YES
-// Watch は別の印（Watch のアプリには、まだ iCloud の entitlements を入れていない。実機で確かめてから入れる）
-MINUTES_ICLOUD_WATCH = NO
+// Watch は別の印（Watch の Info.plist に通す）。Watch から裏で送り切れるかは、実機ではまだ確かめていない（1.2 で出した。止めたあとに送り切れなければ、次に Watch のアプリを開いたときに続きから送る）
+MINUTES_ICLOUD_WATCH = YES
 #include? "Signing.xcconfig"
