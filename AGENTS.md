@@ -92,7 +92,7 @@ Sources/MinutesCore/         UI 非依存のロジック（CLI と App の両方
   Eval/                      CER
   Support/                   ArgumentParser, DotEnv, Multipart, HostClock, JSON, Log, AppSettings, Diagnostics（診断情報の書き出し）
   Store/                     GRDB レコード・スキーマ・Store・音声保持、サーバーからの取り込みの記録（CloudImport）、やることの済みの送る列と読んだところ（CloudActionChecks）、取り込んだ会議を直した題名・話者の名前の送る列と当て方（CloudMeetingEdits）
-  Session/                   SessionStateMachine、MeetingSessionController、VoiceSampleExtractor
+  Session/                   SessionStateMachine、MeetingSessionController、VoiceSampleExtractor、CallPromptPolicy（予定のない通話を見つけて尋ねる決まり、SPEC §6.2）
   Pipeline/                  PostProcessPipeline（8 ステップ、pipeline_runs で再開）、PostProcessingQueue
   Library/                   MeetingDetailModel（会議詳細のデータ・操作。DB を監視して画面へ反映）、BackgroundVoices（背景の声の音量・候補・除外）、CloudMeetingImport（iPhone・Watch の会議をサーバーから取り込む、SPEC §4.5）、CloudActionSync（やることの済みを iPhone・ほかの Mac と合わせる、SPEC §5.6）、CloudEditSync（題名・話者の名前を iPhone・ほかの Mac と合わせる、SPEC §5.6）、ICloudMeetingImport と CloudKitRecordingSource（iPhone・Watch の録音を利用者の iCloud から取り込む、SPEC §4.6。CloudKit は `ICloudAvailability.isEntitled` のときだけ触る。entitlements のない実行ファイルは CKContainer を作った時点で落ちる）
   Summarize/                 MinutesSummary、CodexSummarizer、ClaudeCodeSummarizer（claude -p）、ClaudeSummarizer（API）、Resources/Prompts/summarize_ja.md
@@ -144,6 +144,7 @@ site/                        公開ページ（minutes.tools、日本語と英�
 - 会議の言語（日本語・英語、SPEC §5.5）: 会議ごとに `meetings.language` を持ち、ライブ字幕・確定の文字起こし・要約・書き出しが従う。自動は日本語のライブ字幕で始め、後処理の文字起こしの前に字幕の文字の種類で判定する（`MeetingLanguageDetector`）。録音中の切り替えは `LiveLocaleControl` で認識器を開き直す。日本語は後処理の指紋と要約の入力に値を足さない（足すと既存の会議がすべて文字起こしし直しになる）。英語のライブ字幕のモデルは初めて英語を選んだときにダウンロードする。
 - Minutes クラウド（以前の名前は「Minutes（キーなし）」）は、0.4.0 から誰にでも出す（設定の「アカウント」のタブ、設定 > プロバイダ と初回の案内の「Minutes クラウドに任せる」、SPEC §5.6）。Minutes Pro は iPhone のアプリの App 内課金だけなので、Mac の画面では「iPhone のアプリで始めます」と案内する。「iPhone・Watch の会議を取り込む」のメニュー（SPEC §4.5）は、ログインしているときだけ出る。
 - 録音中の終了（SPEC §6.4）: 終了の求めはすべて `AppDelegate.applicationShouldTerminate` から `AppModel.terminationReply` を通る。録音中は確認を出し、ログアウト・システム終了は確かめずに止めて保存する。更新の再起動は、録音・後処理が終わるまで `UpdateController` が遅らせる（`RelaunchGate`）。会議が始まったかの印は、録音のフォルダの `recording-phase.json`。起動時の復旧（`Store.recoverInterruptedMeetings`）がこの印を見て、録音準備だけなら行と音声を消し、会議なら後処理を依頼する。
+- 予定のない通話の確認（SPEC §6.2）: `AppModel.checkCallPrompt` が 3 秒ごとに `AudioProcessList.micTargets`（対象アプリのマイクの使用。許可は要らない）を読み、`CallPromptPolicy` が尋ねるかを決め、`Views/CallPromptPanel.swift` の窓（前面もキーを奪わない NSPanel）を出す。録音は始めない。窓のボタンは `startRecording`（手動の開始）を呼ぶ。決まりを変えるときは `CallPromptPolicyTests` を直す。
 - 自動の録音準備（SPEC §6.4）: `MeetingSessionController.arm` はマイクの許可を尋ねない。許可がなければ行を作らずに `ArmPermissionError` で終え、`AppModel.checkArmCondition` は予定回を使わずに通知で知らせる（許可を尋ねるのは手動の開始と初回の案内）。偽の録音で、マイクを録る設定のまま録音準備を試すテストは `micAuthorization` を差し込む（既定は実際の TCC を読む）。
 - 自動更新は Sparkle（`Updates.swift`）。配布用のビルド（`build-app.sh --dist`）だけが SUFeedURL を持ち、開発用のビルドと `swift run` では動かさない。Sparkle.framework は XPC サービスを外して内側から署名する。更新の DMG は EdDSA で署名する（鍵はキーチェーンのアカウント `jp.pictors.minutes`。公開鍵は Info.plist の SUPublicEDKey）。版を上げるときは Info.plist の CFBundleShortVersionString と CFBundleVersion（数字、毎回増やす）を直す。
 

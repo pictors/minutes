@@ -130,6 +130,8 @@ public struct DiagnosticsReport: Encodable, Sendable {
             "calendars": settings.calendarIdentifiers.isEmpty ? "すべて" : "\(settings.calendarIdentifiers.count) 件を選択",
             "auto_start_on_audio": String(settings.autoStartOnAudio),
             "confirm_before_auto_start": String(settings.confirmBeforeAutoStart),
+            "prompt_on_call": String(settings.promptOnCall),
+            "call_prompt_excluded": settings.callPromptExcludedBundleIdentifiers.joined(separator: ", "),
             "silence_timeout_seconds": String(Int(settings.silenceTimeoutSeconds)),
             "keyterms_auto_learn": String(settings.keytermsAutoLearn),
             "meeting_language": settings.meetingLanguage.rawValue,

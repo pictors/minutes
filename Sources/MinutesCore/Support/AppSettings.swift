@@ -97,6 +97,10 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var autoStartOnAudio: Bool = true
     /// true なら音声検知後に自動開始せず、確認（通知 / 画面のボタン）を待つ（SPEC §6.2）。
     public var confirmBeforeAutoStart: Bool = false
+    /// 予定のない通話（対象アプリがマイクを使い始めた）を見つけたら、録音するかを小さな窓で尋ねる（SPEC §6.2。尋ねるだけで、録音は始めない）。
+    public var promptOnCall: Bool = true
+    /// 通話を見つけても尋ねないアプリ（録音対象アプリの bundle id。窓の「このアプリでは尋ねない」で足す）。
+    public var callPromptExcludedBundleIdentifiers: [String] = []
     /// この Mac の会議を Minutes クラウドに同期するか（P7。既定は切。入れると、これまでの会議も送る。ログインしているときだけ働く）
     public var syncMeetingsToMinutesCloud: Bool = false
     /// iPhone・Apple Watch の録音を、利用者の iCloud から取り込むか（SPEC §4.6。既定は切。iCloud を使えるビルドでだけ働く）
@@ -157,6 +161,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
         calendarIdentifiers = try container.decodeIfPresent([String].self, forKey: .calendarIdentifiers) ?? defaults.calendarIdentifiers
         autoStartOnAudio = try container.decodeIfPresent(Bool.self, forKey: .autoStartOnAudio) ?? defaults.autoStartOnAudio
         confirmBeforeAutoStart = try container.decodeIfPresent(Bool.self, forKey: .confirmBeforeAutoStart) ?? defaults.confirmBeforeAutoStart
+        promptOnCall = try container.decodeIfPresent(Bool.self, forKey: .promptOnCall) ?? defaults.promptOnCall
+        callPromptExcludedBundleIdentifiers = try container.decodeIfPresent([String].self, forKey: .callPromptExcludedBundleIdentifiers) ?? defaults.callPromptExcludedBundleIdentifiers
         silenceTimeoutSeconds = try container.decodeIfPresent(Double.self, forKey: .silenceTimeoutSeconds) ?? defaults.silenceTimeoutSeconds
         syncMeetingsToMinutesCloud = try container.decodeIfPresent(Bool.self, forKey: .syncMeetingsToMinutesCloud) ?? defaults.syncMeetingsToMinutesCloud
         importFromICloud = try container.decodeIfPresent(Bool.self, forKey: .importFromICloud) ?? defaults.importFromICloud

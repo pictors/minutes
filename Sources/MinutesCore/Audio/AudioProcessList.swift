@@ -128,6 +128,25 @@ public enum AudioProcessList {
         }
     }
 
+    /// 対象アプリのうち、いまマイクを使っているもの（`targets` の順）。予定のない通話の見回り（SPEC §6.2）が数秒ごとに呼ぶ。
+    /// マイクを使っているプロセスがないあいだは、プロセスの表（sysctl）もアプリの情報も読まない。この Minutes 自身は数えない。
+    public static func micTargets(_ targets: [String]) throws -> [String] {
+        guard !targets.isEmpty else { return [] }
+        let own = ProcessInfo.processInfo.processIdentifier
+        var users: [AudioProcessInfo] = []
+        for process in try AudioHardwareSystem.shared.processes {
+            guard (try? process.isRunningInput) == true, let pid = try? process.pid, pid != own else { continue }
+            let bundleID = (try? process.bundleID).flatMap { $0.isEmpty ? nil : $0 }
+            users.append(AudioProcessInfo(objectID: process.id, pid: pid, bundleID: bundleID ?? NSRunningApplication(processIdentifier: pid)?.bundleIdentifier,
+                                          name: nil, parentPID: nil, isRunningOutput: false, isRunningInput: true))
+        }
+        guard !users.isEmpty else { return [] }
+        let table = ProcessTree.byPID()
+        return rankActiveTargets(targets, processes: users) { pid in
+            ProcessTree.ancestors(of: pid, in: table).compactMap { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier }
+        }
+    }
+
     /// 音を出している・マイクを使っている対象を、入出力の両方（通話中らしい）→ 出力だけ → 入力だけの順に並べる。
     /// 同じ順位なら `targets` の順。どちらも使っていない対象は含めない。`ancestorBundleIDs` は pid の祖先アプリの bundle id。
     public static func rankActiveTargets(_ targets: [String], processes: [AudioProcessInfo], ancestorBundleIDs: (Int32) -> [String]) -> [String] {

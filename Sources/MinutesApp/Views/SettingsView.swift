@@ -47,6 +47,13 @@ struct SettingsView: View {
         .onChange(of: model.settings.appearance) { _, appearance in
             if draft.appearance != appearance { draft.appearance = appearance }
         }
+        // 通話を見つけて尋ねる窓のメニューから変えた設定も、下書きに反映する
+        .onChange(of: model.settings.promptOnCall) { _, value in
+            if draft.promptOnCall != value { draft.promptOnCall = value }
+        }
+        .onChange(of: model.settings.callPromptExcludedBundleIdentifiers) { _, value in
+            if draft.callPromptExcludedBundleIdentifiers != value { draft.callPromptExcludedBundleIdentifiers = value }
+        }
     }
 
     private func load() {
@@ -132,6 +139,20 @@ struct RecordingSettingsPane: View {
                 Toggle("カレンダーの会議で音声を検知したら自動で録音を開始する", isOn: $draft.autoStartOnAudio)
                 Toggle("自動開始の前に確認する（通知と画面のボタンで開始）", isOn: $draft.confirmBeforeAutoStart)
                     .disabled(!draft.autoStartOnAudio)
+                Toggle("予定のない通話を見つけたら、録音するか尋ねる", isOn: $draft.promptOnCall)
+                    .help("録音対象アプリがマイクを使い始めたら、画面の上に小さな窓を出します。録音は、ボタンを押すまで始めません")
+                if draft.promptOnCall, !draft.callPromptExcludedBundleIdentifiers.isEmpty {
+                    ForEach(draft.callPromptExcludedBundleIdentifiers, id: \.self) { bundleID in
+                        LabeledContent {
+                            Button("尋ねるように戻す") {
+                                withAnimation(.snappy) { draft.callPromptExcludedBundleIdentifiers.removeAll { $0 == bundleID } }
+                            }
+                        } label: {
+                            Text(CallPromptExclusion.name(bundleID))
+                            Text("通話を見つけても尋ねません")
+                        }
+                    }
+                }
                 Picker("無音で自動停止", selection: $draft.silenceTimeoutSeconds) {
                     ForEach(silenceChoices, id: \.self) { seconds in
                         Text("\(Int(seconds / 60)) 分").tag(seconds)
@@ -198,6 +219,13 @@ struct RecordingSettingsPane: View {
 
     private func remove(_ bundleID: String) {
         withAnimation(.snappy) { draft.targetBundleIdentifiers.removeAll { $0 == bundleID } }
+    }
+}
+
+/// 通話を見つけても尋ねないアプリの見せ方。
+enum CallPromptExclusion {
+    static func name(_ bundleID: String) -> String {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID).map { FileManager.default.displayName(atPath: $0.path) } ?? bundleID
     }
 }
 

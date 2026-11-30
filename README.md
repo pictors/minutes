@@ -18,6 +18,7 @@
 - **話者の名前**: 話者を一度選ぶと、同じ話者の発言すべてに名前が付きます。相手のマイクが拾った周りの会話（背景の声）は、話者ごとに外せます。
 - **検索と書き出し**: タイトル・参加者・本文・要約を全文検索できます。会議ごとに Markdown と JSON を書き出し、好きなフォルダ（Dropbox などの同期フォルダも可）にコピーできます。
 - **自動録音**: カレンダーの予定（Meet・Teams のリンク付き）の時刻に会議アプリから音がすると、録音するかを通知で確かめてから始めます（すぐに始める・自動では録音しない、も選べます）。
+- **取り忘れの防止**: 予定のない通話でも、会議アプリがマイクを使い始めると、画面の上の小さな窓で録音するかを尋ねます（押すまで録音は始めません。アプリごと・全体で切れます）。
 - **録音の取り込み**: ほかのアプリで録った音声ファイル（ボイスメモなど）を取り込んで、同じように議事録にできます。
 - **iPhone と Apple Watch**: 対面の会議は、iPhone か Apple Watch のアプリで録音します。Minutes Pro なら、録音を止めると Minutes クラウドが議事録を作り、iPhone で読めます。同じ Minutes アカウントでログインした Mac の一覧にも入ります（[iPhone と Apple Watch のアプリ](#iphone-と-apple-watch-のアプリ)）。
 
@@ -181,6 +182,7 @@ Minutes records your meetings and turns them into minutes: a transcript with spe
 - Meetings in Japanese or English. In automatic mode, Minutes detects English meetings after the meeting and transcribes and summarizes them in English (or summarizes them in Japanese, if you prefer). You can switch the caption language while recording, or change a meeting's language afterwards.
 - Speaker naming, background-voice exclusion, full-text search, and Markdown/JSON export.
 - Optional automatic recording for calendar meetings, with a confirmation notification by default.
+- For calls without a calendar event, a small prompt asks whether to record when a meeting app starts using the microphone (nothing is recorded until you press the button).
 - Import audio files recorded with other apps (for example, Voice Memos) and process them the same way: drop them on the meeting list or use the File menu (⇧⌘I).
 
 **iPhone and Apple Watch**

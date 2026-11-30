@@ -231,6 +231,13 @@ final class AppModel {
     /// 録音準備をしなかった許可の理由を知らせた（同じ理由では、許可されるまで知らせ直さない。SPEC §6.4）。
     @ObservationIgnored private var notedArmPermission: ArmPermissionError?
     private var startingRecording = false
+    /// 予定のない通話の見回り（SPEC §6.2）。対象アプリがマイクを使い始めたら、録音するかを小さな窓で尋ねる。
+    @ObservationIgnored private var callPromptPolicy = CallPromptPolicy()
+    @ObservationIgnored private let callPromptPanel = CallPromptPanelController()
+    @ObservationIgnored private var callWatchTask: Task<Void, Never>?
+    /// いま尋ねている通話と、その時間帯のカレンダーの会議（あれば、録音に付ける）
+    @ObservationIgnored private var shownCallPrompt: CallPrompt?
+    @ObservationIgnored private var callPromptEvent: CalendarCandidate?
     @ObservationIgnored private let notificationDelegate = NotificationDelegate()
     /// 回線の見張り。回線を待っている後処理を、つながったら再開する（SPEC §8.2）。
     @ObservationIgnored private let networkWatcher = NetworkPathWatcher()
@@ -289,6 +296,7 @@ final class AppModel {
         startHousekeeping()
         startCloudPulls()
         startAutoRecordingChecks()
+        startCallWatch()
         // ログアウト・システム終了は、終了を求められる前に知らせが来る。知らせはメインのキューで届くので、その場で覚える
         powerOffObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.systemPowerOff = true }
@@ -341,7 +349,10 @@ final class AppModel {
         detector.targetBundleIdentifiers = newSettings.targetBundleIdentifiers
         applyGlobalShortcut()
         rebuildPipeline()
-        Task { await checkArmCondition() }
+        Task {
+            await checkArmCondition()
+            await checkCallPrompt()
+        }
     }
 
     /// メニューバーのパネルからテーマを切り替える。
@@ -665,9 +676,11 @@ final class AppModel {
 
     /// 手動開始。開始できなければアラートで理由を示す（権限・対象アプリ未起動など）。
     /// タイトルが空なら、開始の時点で音を出している対象アプリから付ける（`defaultTitle`）。この仮の名前は、要約のときに会議の中身からの題名に替わる。
-    func startRecording(_ info: PendingMeetingInfo? = nil) {
+    /// `notifyFailure` は、窓を開いていないところからの開始（通話を見つけて尋ねた窓）で、開始できなかったことを通知でも知らせる。
+    func startRecording(_ info: PendingMeetingInfo? = nil, notifyFailure: Bool = false) {
         guard let session, !startingRecording, !terminating else { return }
         startingRecording = true
+        hideCallPrompt()
         refreshUpdateBusy()
         var pending = info ?? PendingMeetingInfo(title: "")
         if info == nil { pending.privacyMode = privacyModeForNextMeeting }
@@ -698,6 +711,9 @@ final class AppModel {
                 // 画面には分かる言葉で、ログには元の理由を残す
                 operationError = "録音を開始できません: " + SetupMessages.describe(error, targets: pending.targetBundleIdentifiers ?? settings.targetBundleIdentifiers)
                 appendEvent("録音を開始できません: \(error.localizedDescription)")
+                if notifyFailure {
+                    AppModel.postNotification(title: "録音を開始できません", body: SetupMessages.describe(error, targets: pending.targetBundleIdentifiers ?? settings.targetBundleIdentifiers))
+                }
             }
         }
     }
@@ -1034,6 +1050,101 @@ final class AppModel {
         }
     }
 
+    // MARK: - 予定のない通話（SPEC §6.2）
+
+    /// 見回りの間隔（秒）。マイクを使っているプロセスがないあいだは、Core Audio のプロセスの一覧を読むだけ。
+    private static let callWatchInterval: Double = 3
+
+    private func startCallWatch() {
+        callPromptPanel.onStart = { [weak self] in self?.acceptCallPrompt() }
+        callPromptPanel.onDismiss = { [weak self] in self?.dismissCallPrompt() }
+        callPromptPanel.onMuteApp = { [weak self] in self?.muteCallPromptApp() }
+        callPromptPanel.onDisable = { [weak self] in self?.disableCallPrompt() }
+        callWatchTask = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.checkCallPrompt()
+                try? await Task.sleep(for: .seconds(AppModel.callWatchInterval))
+            }
+        }
+    }
+
+    /// 対象アプリがマイクを使っているかを見て、尋ねる窓を出し入れする。録音準備・録音のあいだは読まない。
+    func checkCallPrompt() async {
+        guard settings.promptOnCall, !needsOnboarding, !terminating, session != nil else {
+            callPromptPolicy.reset()
+            hideCallPrompt()
+            return
+        }
+        let targets = settings.targetBundleIdentifiers
+        var mic: [String] = []
+        if !isRecording {
+            // Core Audio のプロセスの一覧は main の外で読む
+            mic = await Task.detached { (try? AudioProcessList.micTargets(targets)) ?? [] }.value
+        }
+        // 読んでいるあいだに設定や録音の状態が変わっていたら、その状態で決める
+        guard settings.promptOnCall, !terminating else { return }
+        let target = callPromptPolicy.observe(micTargets: mic, excluded: settings.callPromptExcludedBundleIdentifiers, idle: !isRecording, now: Date())
+        guard let target else {
+            hideCallPrompt()
+            return
+        }
+        guard shownCallPrompt?.target != target else { return }
+        let appName = detector.runningTargets().first { BundleIDMatcher.matches($0.bundleIdentifier, target: target) }?.localizedName
+            ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: target).map { FileManager.default.displayName(atPath: $0.path) }
+            ?? target
+        // いまの時間帯にカレンダーの会議があれば、その名前で尋ね、録音にも予定を付ける（自動開始を切っている人・予定回を使い終えた会議）
+        let now = Date()
+        let event = calendar.candidates(now: now, calendarIdentifiers: settings.calendarIdentifiers)
+            .first { $0.startDate <= now.addingTimeInterval(300) && $0.endDate > now }
+        let prompt = CallPrompt(target: target, appName: appName, meetingTitle: event?.title)
+        shownCallPrompt = prompt
+        callPromptEvent = event
+        callPromptPanel.show(prompt)
+        appendEvent("通話を検知: \(appName)。録音するかを尋ねます")
+    }
+
+    private func hideCallPrompt() {
+        shownCallPrompt = nil
+        callPromptEvent = nil
+        callPromptPanel.hide()
+    }
+
+    /// 尋ねた窓の「録音を開始」。手動の開始と同じ扱い（マイクの許可がなければ、ここで尋ねる）。
+    func acceptCallPrompt() {
+        guard let prompt = shownCallPrompt else { return }
+        var info = callPromptEvent?.pendingInfo
+        info?.privacyMode = privacyModeForNextMeeting
+        callPromptPolicy.settle(prompt.target)
+        hideCallPrompt()
+        startRecording(info, notifyFailure: true)
+    }
+
+    /// 尋ねた窓を閉じた。この通話ではもう尋ねない。
+    func dismissCallPrompt() {
+        guard let prompt = shownCallPrompt else { return }
+        callPromptPolicy.settle(prompt.target)
+        hideCallPrompt()
+    }
+
+    /// 「このアプリでは尋ねない」。設定 > 録音 で戻せる。
+    func muteCallPromptApp() {
+        guard let prompt = shownCallPrompt else { return }
+        var updated = settings
+        if !updated.callPromptExcludedBundleIdentifiers.contains(where: { $0.caseInsensitiveCompare(prompt.target) == .orderedSame }) {
+            updated.callPromptExcludedBundleIdentifiers.append(prompt.target)
+        }
+        hideCallPrompt()
+        updateSettings(updated)
+    }
+
+    /// 「通話を見つけても尋ねない」。設定 > 録音 で戻せる。
+    func disableCallPrompt() {
+        var updated = settings
+        updated.promptOnCall = false
+        hideCallPrompt()
+        updateSettings(updated)
+    }
+
     /// 録音準備をしなかった許可の理由を、通知で 1 度だけ知らせる。押すと初回の案内（許可の確認）を開く（SPEC §6.4）。
     private func noteArmPermission(_ problem: ArmPermissionError, meetingTitle: String) {
         guard notedArmPermission != problem else { return }
@@ -1092,6 +1203,8 @@ final class AppModel {
         sessionState = state
         currentMeeting = meeting
         if state != .armed { awaitingStartConfirmation = false }
+        // 録音準備・録音に入ったら、尋ねる窓をすぐ引っ込める（次の見回りを待たない）
+        if state == .armed || state == .recording || state == .finalizing { hideCallPrompt() }
         if state == .recording, selectedMeetingId == nil, let meeting { selectedMeetingId = meeting.id }
         if state == .failed, let meeting {
             selectedMeetingId = meeting.id
