@@ -108,8 +108,8 @@ rep('>画面の会議と名前は架空です。</p>', '>The meetings and names 
 # iPhone と Apple Watch
 rep('<p class="eyebrow">iPhone と Apple Watch</p>', '<p class="eyebrow">iPhone and Apple Watch</p>')
 rep('<span class="inline-block">対面の会議は、</span><span class="inline-block">手もとで録る。</span>', 'Record in-person meetings right where you are.')
-rep('>会議室や外出先の会議は、iPhone か Apple Watch で録音します。録音を止めると、Minutes クラウドが文字起こしと議事録を作り、iPhone でも Mac でも読めます。Mac がなくても使えます。アカウントなしで、iPhone の録音を iCloud で自分の Mac に届けることもできます。</p>',
-    '>For meetings in a room or on the go, record with your iPhone or Apple Watch. When you stop, Minutes Cloud transcribes the recording and writes the minutes, and you can read them on your iPhone and on your Mac. You don’t need a Mac. Without an account, you can also send iPhone recordings to your own Mac through iCloud.</p>')
+rep('>会議室や外出先の会議は、iPhone か Apple Watch で録音します。録音を止めると、Minutes クラウドが文字起こしと議事録を作り、iPhone でも Mac でも読めます。Mac がなくても使えます。アカウントなしで、iPhone と Apple Watch の録音を iCloud で自分の Mac に届けることもできます。</p>',
+    '>For meetings in a room or on the go, record with your iPhone or Apple Watch. When you stop, Minutes Cloud transcribes the recording and writes the minutes, and you can read them on your iPhone and on your Mac. You don’t need a Mac. Without an account, you can also send iPhone and Apple Watch recordings to your own Mac through iCloud.</p>')
 rep('<span class="inline-block">議事録は、</span><span class="inline-block">iPhone に届く。</span>', 'The minutes arrive on your iPhone.')
 rep('<strong>iPhone のアプリ。</strong>要約・決まったこと・やること・確かめることを読めます。根拠の時刻を押すと、全文のその発言へ飛んで、そこから音声を聞けます。やることは、その場で済みにできます。',
     '<strong>The iPhone app.</strong> Read the summary, decisions, action items, and open questions. Tap the time next to an item to jump to that line in the transcript and play the audio from there. Check off action items as you go.')
@@ -128,10 +128,10 @@ rep('<strong>Mac とつながる。</strong>同じ Minutes アカウントでロ
 rep('<strong>リンクで共有。</strong>議事録を、ブラウザで読めるリンクにできます。受け取った人は、アカウントなしで読めます。期限を選べて、いつでも取り消せます。',
     '<strong>Share with a link.</strong> Turn the minutes into a link that opens in a browser. The people you send it to don’t need an account. Choose when it expires, and revoke it at any time.')
 rep('<span class="inline-block">アカウントなしで、</span><span class="inline-block">Mac に届ける。</span>', 'Send it to your Mac, no account needed.')
-rep('<strong>iCloud で Mac へ。</strong>iPhone のアプリで「アカウントなしで使う」を選ぶと、録った音声を Minutes のサーバーへ送らず、あなたの iCloud であなたの Mac に届けます。Mac が受け取って、その Mac の手段（自分の API キー・この Mac の中・Codex など）で議事録にします。Minutes のアカウントも契約も要りません。',
-    '<strong>iCloud to Mac.</strong> Choose “Use without an account” in the iPhone app, and your recordings go to your Mac through your own iCloud instead of the Minutes server. The Mac picks them up and writes the minutes with the means you set up on it (your own API keys, on-device transcription, Codex, and so on). No Minutes account or subscription needed.')
-rep('>議事録は Mac にでき、iPhone には出ません。Mac の設定で iCloud からの取り込みを入れ、iPhone と Mac で同じ Apple Account にサインインしておきます。ログインしていても、録音の送り先を「iCloud で Mac へ」にできます。Apple Watch からは、まだ送れません。</p>',
-    '>The minutes are made on your Mac and don’t appear on the iPhone. Turn on importing from iCloud in the Mac’s settings, and sign in to the same Apple Account on the iPhone and the Mac. If you’re signed in to Minutes, you can still set the recording destination to “iCloud to Mac”. Apple Watch can’t send to iCloud yet.</p>')
+rep('<strong>iCloud で Mac へ。</strong>iPhone のアプリで「アカウントなしで使う」を、Apple Watch のアプリで「iCloud で Mac へ」を選ぶと、録った音声を Minutes のサーバーへ送らず、あなたの iCloud であなたの Mac に届けます。Mac が受け取って、その Mac の手段（自分の API キー・この Mac の中・Codex など）で議事録にします。Minutes のアカウントも契約も要りません。',
+    '<strong>iCloud to Mac.</strong> Choose “Use without an account” in the iPhone app, or turn on “iCloud to Mac” in the Apple Watch app, and your recordings go to your Mac through your own iCloud instead of the Minutes server. The Mac picks them up and writes the minutes with the means you set up on it (your own API keys, on-device transcription, Codex, and so on). No Minutes account or subscription needed.')
+rep('>議事録は Mac にでき、iPhone・Apple Watch には出ません。Mac の設定で iCloud からの取り込みを入れ、iPhone と Mac で同じ Apple Account にサインインしておきます。iPhone では、ログインしていても、録音の送り先を「iCloud で Mac へ」にできます。Apple Watch では、最初の画面で選びます。</p>',
+    '>The minutes are made on your Mac and don’t appear on the iPhone or Apple Watch. Turn on importing from iCloud in the Mac’s settings, and sign in to the same Apple Account on the iPhone and the Mac. On the iPhone, you can set the recording destination to “iCloud to Mac” even when you’re signed in to Minutes. On Apple Watch, turn it on from the first screen.</p>')
 rep('>画面は飾りで、会議と名前は架空です。録音・一覧・再生・削除と、iCloud で Mac に届けるのは無料です。Minutes クラウドの文字起こしと議事録には <a',
     '>The screens are illustrations of the Japanese interface, and the meetings and names are fictional. Recording, browsing, playback, deletion, and delivery to your Mac through iCloud are free; transcripts and minutes from Minutes Cloud need <a')
 rep('href="#pricing">Minutes Pro</a> が要ります。</p>', 'href="#pricing">Minutes Pro</a>.</p>')
@@ -147,7 +147,7 @@ rep('<span>Mac のアプリのすべて（録音・ライブ字幕・検索・�
 rep('<span>自分の API キーやログインでの文字起こしと要約</span>', '<span>Transcription and summaries with your own API keys or sign-ins</span>')
 rep('<span>この Mac の中での文字起こし</span>', '<span>On-device transcription on your Mac</span>')
 rep('<span>iPhone と Apple Watch での録音・一覧・再生・削除</span>', '<span>Recording, browsing, playback, and deletion on iPhone and Apple Watch</span>')
-rep('<span>iPhone の録音を、自分の iCloud で自分の Mac に届けて、Mac で議事録に（アカウントなし）</span>', '<span>Send iPhone recordings to your own Mac through your own iCloud, and get the minutes there (no account)</span>')
+rep('<span>iPhone と Apple Watch の録音を、自分の iCloud で自分の Mac に届けて、Mac で議事録に（アカウントなし）</span>', '<span>Send iPhone and Apple Watch recordings to your own Mac through your own iCloud, and get the minutes there (no account)</span>')
 rep('>最初の 7 日間は無料</span>', '>First 7 days free</span>')
 rep('>/ 月（税込み）</span>', '>/ month (tax included)</span>')
 rep('>年額は ¥19,800（税込み。月額の 10 か月分）。</p>', '>Or ¥19,800 a year (tax included; the price of 10 months).</p>')
@@ -175,8 +175,8 @@ rep('href="tokushoho/">特定商取引法に基づく表記</a>にあります�
 # 送信先
 rep('<p class="eyebrow">送信先</p>', '<p class="eyebrow">Privacy</p>')
 rep('<span class="inline-block">どこへ送るかは、</span><span class="inline-block">会議ごとに決める。</span>', 'You decide what leaves your Mac, per meeting.')
-rep('>Mac では、会議ごとに「クラウド OK」か「ローカルのみ」を選べます。Mac の音声と議事録は、その Mac に保存します。iPhone と Apple Watch で録った会議は、Minutes クラウドへ送ります（iPhone では、あなたの iCloud であなたの Mac に届けることもできます）。</p>',
-    '>On your Mac, each meeting is either “cloud OK” or “local only”, and its audio and minutes are stored on that Mac. Meetings recorded on iPhone and Apple Watch are sent to Minutes Cloud (on iPhone, you can instead send them to your own Mac through your own iCloud).</p>')
+rep('>Mac では、会議ごとに「クラウド OK」か「ローカルのみ」を選べます。Mac の音声と議事録は、その Mac に保存します。iPhone と Apple Watch で録った会議は、Minutes クラウドへ送ります（あなたの iCloud であなたの Mac に届けることもできます）。</p>',
+    '>On your Mac, each meeting is either “cloud OK” or “local only”, and its audio and minutes are stored on that Mac. Meetings recorded on iPhone and Apple Watch are sent to Minutes Cloud (you can instead send them to your own Mac through your own iCloud).</p>')
 rep('>クラウド OK</h3><p class="text-[14px] text-ink-2">選んだサービスへ送る</p>', '>Cloud OK</h3><p class="text-[14px] text-ink-2">Sent to the services you choose</p>')
 rep('>ローカルのみ</h3><p class="text-[14px] text-ink-2">この Mac から出さない</p>', '>Local only</h3><p class="text-[14px] text-ink-2">Nothing leaves your Mac</p>')
 rep('>録音した音声</dt>', '>Recorded audio</dt>', 2)
@@ -210,8 +210,8 @@ rep('>Mac の設定で入れたときだけ、その Mac の会議の文字起�
 rep('>消すとき</dt>', '>Deleting</dt>')
 rep('>iPhone と Apple Watch の会議は、アプリからいつでも消せます。アカウントを消すと、音声・文字起こし・議事録もサーバーから消えます。</dd>',
     '>You can delete a meeting recorded on iPhone or Apple Watch from the app at any time. Deleting your account also deletes its audio, transcripts, and minutes from the server.</dd>')
-rep('>iCloud で Mac へ</h3><p class="text-[14px] text-ink-2">iPhone で「アカウントなしで使う」か、録音の送り先の「iCloud で Mac へ」を選んだ会議</p>',
-    '>iCloud to Mac</h3><p class="text-[14px] text-ink-2">iPhone meetings recorded with “Use without an account”, or with the recording destination set to “iCloud to Mac”</p>')
+rep('>iCloud で Mac へ</h3><p class="text-[14px] text-ink-2">iPhone で「アカウントなしで使う」か録音の送り先の「iCloud で Mac へ」を、Apple Watch で「iCloud で Mac へ」を選んだ会議</p>',
+    '>iCloud to Mac</h3><p class="text-[14px] text-ink-2">iPhone meetings recorded with “Use without an account” or with the recording destination set to “iCloud to Mac”, and Apple Watch meetings recorded with “iCloud to Mac” turned on</p>')
 rep('>iCloud に置くもの</dt>', '>What is stored in iCloud</dt>')
 rep('>会議の音声と、録った日時・長さ（題名を付けたときは題名も）。あなたの iCloud（Apple の CloudKit のプライベートデータベース）に置きます。</dd>',
     '>The meeting’s audio, the date and length of the recording, and its title if you gave one. Stored in your iCloud (a private CloudKit database at Apple).</dd>')
@@ -219,11 +219,11 @@ rep('>Minutes のサーバー</dt>', '>The Minutes server</dt>')
 rep('>通りません。Pictors Inc. は、音声も会議の名前も受け取らず、あなたの iCloud の中を読めません。</dd>',
     '>Not involved. Pictors Inc. receives neither the audio nor the meeting title, and cannot read what is in your iCloud.</dd>')
 rep('>Mac が受け取ったあと</dt>', '>After your Mac receives it</dt>')
-rep('>Mac の会議と同じく、その Mac の既定（クラウド OK / ローカルのみ）と、選んだ手段で文字起こしと要約をします。議事録は Mac にでき、iPhone には出ません。</dd>',
-    '>Handled like any meeting on that Mac: transcribed and summarized according to its default (“cloud OK” or “local only”) and the services you chose. The minutes are made on the Mac and don’t appear on the iPhone.</dd>')
+rep('>Mac の会議と同じく、その Mac の既定（クラウド OK / ローカルのみ）と、選んだ手段で文字起こしと要約をします。議事録は Mac にでき、iPhone・Apple Watch には出ません。</dd>',
+    '>Handled like any meeting on that Mac: transcribed and summarized according to its default (“cloud OK” or “local only”) and the services you chose. The minutes are made on the Mac and don’t appear on the iPhone or Apple Watch.</dd>')
 rep('>iCloud の音声を消すとき</dt>', '>When the audio is deleted from iCloud</dt>')
-rep('>Mac が受け取ってから、Mac で選んだ期間（既定は 7 日）のあとに消します。Mac に届かないときは、30 日で消します。iPhone で録音を消すと、iCloud からも消えます。</dd>',
-    '>After the period you chose on the Mac (7 days by default) once the Mac has received it, or after 30 days if it never reaches a Mac. Deleting the recording on your iPhone also deletes it from iCloud.</dd>')
+rep('>Mac が受け取ってから、Mac で選んだ期間（既定は 7 日）のあとに消します。Mac に届かないときは、30 日で消します。iPhone・Apple Watch で録音を消すと、iCloud からも消えます。</dd>',
+    '>After the period you chose on the Mac (7 days by default) once the Mac has received it, or after 30 days if it never reaches a Mac. Deleting the recording on your iPhone or Apple Watch also deletes it from iCloud.</dd>')
 rep('<span>Mac のライブ字幕は、いつもその Mac の中で作ります。</span>', '<span>Live captions on your Mac are always made on that Mac.</span>')
 rep('<span>利用状況の送信（テレメトリ）はしません。このページも解析のスクリプトを読み込みません。</span>', '<span>No telemetry. This page loads no analytics either.</span>')
 rep('<span>API キーと、Minutes アカウントのログインの印は、Keychain に保存します。</span>', '<span>API keys and your Minutes account session are stored in the Keychain.</span>')
