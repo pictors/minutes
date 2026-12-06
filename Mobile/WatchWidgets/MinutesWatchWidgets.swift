@@ -22,6 +22,8 @@ struct MinutesWatchWidgets: WidgetBundle {
 enum WidgetPalette {
     /// Palette.record
     static let record = Color(.sRGB, red: 0xFF / 255, green: 0x4A / 255, blue: 0x3D / 255)
+    /// Palette.periwinkle（マークの色）
+    static let periwinkle = Color(.sRGB, red: 0x8C / 255, green: 0x91 / 255, blue: 0xFA / 255)
     /// Surface.card
     static let card = Color(.sRGB, red: 0x13 / 255, green: 0x13 / 255, blue: 0x16 / 255)
 }

@@ -304,6 +304,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				7B0000000000000000000018 /* Brand */,
 				7B0000000000000000000014 /* WatchIntents */,
 				7B0000000000000000000015 /* WatchWidgets */,
 			);

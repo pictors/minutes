@@ -208,12 +208,38 @@ struct WatchNoticeView: View {
 struct WatchRecordingView: View {
     @Environment(WatchModel.self) private var model
     @State private var confirmingStop = false
+    @State private var confirmingDiscard = false
     @State private var history = LevelHistory()
 
     var body: some View {
+        NavigationStack {
+            content
+                .toolbar {
+                    // 「中止して破棄」（iPhone と同じ決まり）: 「止める」の確認には並べず、いちばん遠い左上に小さく置く。
+                    // 会議がまるごと消えるので、押したあとにもう一度確かめる（そのあいだも録音は続ける）
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            confirmingDiscard = true
+                        } label: {
+                            Image(systemName: "trash")
+                                .accessibilityLabel("中止して破棄")
+                        }
+                        .tint(nil)
+                    }
+                }
+        }
+        .alert("この録音を破棄しますか？", isPresented: $confirmingDiscard) {
+            Button("破棄する", role: .destructive) { model.discardRecording() }
+            Button("録音に戻る", role: .cancel) {}
+        } message: {
+            Text("ここまでの録音を消します。送らず、議事録も作りません。元に戻せません。")
+        }
+    }
+
+    private var content: some View {
         let recorder = model.recorder
         let recording = recorder.phase == .recording
-        VStack(spacing: 4) {
+        return VStack(spacing: 4) {
             StatusPill(text: recording ? "録音中" : "止まっています", tint: recording ? Palette.record : Palette.amber,
                        systemImage: recording ? "record.circle.fill" : "pause.circle.fill", isBusy: recording)
             TimelineView(.periodic(from: .now, by: 0.5)) { context in

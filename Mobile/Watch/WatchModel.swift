@@ -22,6 +22,11 @@ final class WatchModel {
     private static let noticeAcceptedKey = "recordingNoticeAccepted"
     private static let iCloudNoticeAcceptedKey = "recordingNoticeAcceptedICloud"
     private static let sendsToICloudKey = "recordingDestinationICloud"
+    private static let discardedKey = "discardedRecordings"
+    /// 破棄した録音（client_id → 破棄した時刻）。録音中から区切りを上げているので、サーバーに作りかけの録音が残っていることがある
+    /// （残すと、iPhone の一覧に「送っています」のまま 30 日出る）。サーバーの一覧で消したのを確かめるまで覚える。
+    private var discardedRecordings: [String: Date] = WatchModel.loadDiscarded()
+    private var deletingDiscarded = false
 
     init(store: RecordingStore = .standard) {
         self.store = store
@@ -67,6 +72,7 @@ final class WatchModel {
         uploads.restore()
         iCloud?.kickAll()
         LoginRelay.shared.activate()
+        Task { await deleteDiscardedOnServer() }
         #if DEBUG
         autoRecordIfRequested()
         quickRecordIfRequested()
@@ -111,6 +117,7 @@ final class WatchModel {
         reload()
         uploads.kickAll()
         iCloud?.kickAll()
+        Task { await deleteDiscardedOnServer() }
     }
 
     private func loginChanged() {
@@ -150,6 +157,54 @@ final class WatchModel {
         uploads.cancel(upload.clientId)
         try? store.delete(clientId: upload.clientId)
         reload()
+    }
+
+    /// 録音をやめて、送らずに消す（録音の画面の「中止して破棄」。iPhone の PhoneModel.discardRecording と同じ）。
+    /// 止めた印を付けないので、complete は送られず議事録も作られない。iCloud 行きの録音は iCloud からも消す。
+    func discardRecording() {
+        guard let id = recorder.discard() else { return }
+        let wasICloud = (try? store.load(clientId: id))?.isICloud == true
+        uploads.discard(id)
+        if wasICloud {
+            iCloud?.delete(id)
+        } else {
+            discardedRecordings[id] = Date()
+            saveDiscarded()
+            Task { await deleteDiscardedOnServer() }
+        }
+        reload()
+    }
+
+    /// 破棄した録音がサーバーにあれば消す。一覧で探すのは、作る求めの返事を待っているうちに破棄すると、サーバーの ID を知らないため。
+    /// 覚えた録音は、破棄から 1 分たってから読んだ一覧になければ忘れる（行き違った作る求めが、一覧より遅れて届くことがあるので）。
+    private func deleteDiscardedOnServer() async {
+        guard !discardedRecordings.isEmpty, !deletingDiscarded, CloudEnvironment.uploadsAllowed, isSignedIn else { return }
+        deletingDiscarded = true
+        defer { deletingDiscarded = false }
+        let client = CloudEnvironment.client()
+        let listedAt = Date()
+        guard let recordings = try? await client.recordings(scope: .mobile) else { return }
+        var failed: Set<String> = []
+        for recording in recordings where discardedRecordings[recording.clientId] != nil {
+            do {
+                try await client.deleteRecording(id: recording.id)
+            } catch let error as MinutesCloudError where error.status == 404 {
+                // サーバーにはもうない
+            } catch {
+                failed.insert(recording.clientId)
+            }
+        }
+        discardedRecordings = discardedRecordings.filter { failed.contains($0.key) || listedAt.timeIntervalSince($0.value) < 60 }
+        saveDiscarded()
+    }
+
+    private static func loadDiscarded() -> [String: Date] {
+        let stored = UserDefaults.standard.dictionary(forKey: discardedKey) as? [String: Double] ?? [:]
+        return stored.mapValues(Date.init(timeIntervalSince1970:))
+    }
+
+    private func saveDiscarded() {
+        UserDefaults.standard.set(discardedRecordings.mapValues(\.timeIntervalSince1970), forKey: Self.discardedKey)
     }
 
     func retry(_ upload: MinutesCloudUpload) {

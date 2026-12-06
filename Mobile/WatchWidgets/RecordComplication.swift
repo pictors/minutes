@@ -3,6 +3,8 @@ import WidgetKit
 
 /// 文字盤のコンプリケーション「録音」（SPEC §5.7）。押すとアプリが開き、録音を始める（`widgetURL` → アプリの `onOpenURL` → `QuickRecord`）。
 /// 中身は変わらないので、タイムラインは 1 つの項目だけで、更新しない。
+/// 絵は Minutes のマーク（Mobile/Brand の輪郭）を 1 色で塗る。色を絞った文字盤（Hermès など）は、コンプリケーションを 1 色にするので、
+/// 前の「赤い円に白い点」は点が円と同じ色になって消え、暗い丸だけになっていた（2026-12-06、実機）。形だけで読める絵にする。
 /// 確認済み（Xcode 27.2 の watchOS 27.2 SDK の WidgetKit・SwiftUI の swiftinterface）: `View.widgetURL(_:)`（watchOS 9 から）、
 /// `AccessoryWidgetBackground`・`widgetAccentable(_:)`・`widgetLabel(_:)`（watchOS 9 から）、`WidgetFamily.accessoryCorner`、
 /// `containerBackground(for:alignment:content:)`（watchOS 10 から）。
@@ -45,16 +47,14 @@ private struct RecordComplicationView: View {
     var body: some View {
         switch family {
         case .accessoryCorner:
-            Image(systemName: "record.circle.fill")
-                .font(.title2)
-                .foregroundStyle(WidgetPalette.record)
-                .widgetAccentable()
+            MarkGlyph()
                 .widgetLabel("録音")
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Minutes で録音を始める")
         case .accessoryRectangular:
             HStack(spacing: 8) {
-                RecordGlyph()
-                    .frame(width: 34, height: 34)
+                MarkGlyph()
+                    .frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Minutes")
                         .font(.headline)
@@ -72,8 +72,8 @@ private struct RecordComplicationView: View {
         default:
             ZStack {
                 AccessoryWidgetBackground()
-                RecordGlyph()
-                    .padding(9)
+                MarkGlyph()
+                    .padding(11)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Minutes で録音を始める")
@@ -81,23 +81,12 @@ private struct RecordComplicationView: View {
     }
 }
 
-/// アプリの「録音」のボタンと同じ記号（赤い丸に白い点。Mobile/Shared の PillGlyph の .record）。
-/// 色を絞った文字盤では、丸が文字盤の色になり、点は白のまま残る。
-private struct RecordGlyph: View {
+/// Minutes のマーク。重ねる形を持たない 1 色の塗りなので、色を絞った文字盤でも形が残る（文字盤の色合いを受ける）。
+private struct MarkGlyph: View {
     var body: some View {
-        GeometryReader { proxy in
-            let size = min(proxy.size.width, proxy.size.height)
-            ZStack {
-                Circle()
-                    .fill(WidgetPalette.record)
-                    .widgetAccentable()
-                Circle()
-                    .fill(.white)
-                    .frame(width: size * 0.34, height: size * 0.34)
-            }
-            .frame(width: size, height: size)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .accessibilityHidden(true)
+        BrandShape(part: .mark)
+            .fill(WidgetPalette.periwinkle, style: FillStyle(eoFill: true))
+            .widgetAccentable()
+            .accessibilityHidden(true)
     }
 }

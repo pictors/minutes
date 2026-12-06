@@ -2,7 +2,7 @@ import SwiftUI
 
 // Minutes のロゴの輪郭（採用済みの原画 MinutesLogo.png をなぞったもの。Mac のアプリ・公開ページと同じもの）。
 // マーク（2 つの面）と、小文字の「minutes」の文字。色は表示するときに付ける。
-// iPhone・Watch のアプリと、ウィジェットの拡張（MinutesWidgets）の両方に入る（このフォルダは Palette などの見た目の決まりに頼らない）。
+// iPhone・Watch のアプリと、ウィジェットの拡張（MinutesWidgets・MinutesWatchWidgets）に入る（このフォルダは Palette などの見た目の決まりに頼らない）。
 // アイコン・起動画面の素材を作る scripts/build-mobile-brand.swift も、ここの mark を読む。
 // 輪郭の座標は原画（1774 × 887 px）のまま。手で編集しない。
 
