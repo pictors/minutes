@@ -282,7 +282,7 @@ final class MeetingRecorder {
         guard phase == .recording else { return }
         finishRun()
         phase = .interrupted
-        notice = "録音が止まりました（電話・Siri など）。終わったら自動で続きを録ります"
+        notice = "録音が止まりました。終わったら自動で続きを録ります"
     }
 
     private func resumeRecommended() {

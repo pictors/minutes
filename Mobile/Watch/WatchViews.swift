@@ -207,9 +207,12 @@ struct WatchNoticeView: View {
 /// 録音中の画面。録音していることがはっきり分かるようにする。手首を下ろしても録り続ける（前面で始めた録音）。
 struct WatchRecordingView: View {
     @Environment(WatchModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confirmingStop = false
     @State private var confirmingDiscard = false
     @State private var history = LevelHistory()
+    /// 止めた・破棄したあと（idle）、画面が消えていくあいだは、直前の形のままにする（中断の画面に、録音中の形が一瞬戻らないように）
+    @State private var lastPhase: MeetingRecorder.Phase = .recording
 
     var body: some View {
         NavigationStack {
@@ -238,26 +241,38 @@ struct WatchRecordingView: View {
 
     private var content: some View {
         let recorder = model.recorder
+        let phase = recorder.phase == .idle ? lastPhase : recorder.phase
         let recording = recorder.phase == .recording
+        // 中断（電話・Siri など）のあいだは、知らせ（3 行まで）と「再開」「止める」を、いちばん小さい Watch（40mm）にも収める。
+        // 音を録っていないので、ピル・経過時間・波形はしまう（止まっていることは、琥珀色の知らせと「再開」で分かる）
+        let interrupted = phase == .interrupted
         return VStack(spacing: 4) {
-            StatusPill(text: recording ? "録音中" : "止まっています", tint: recording ? Palette.record : Palette.amber,
-                       systemImage: recording ? "record.circle.fill" : "pause.circle.fill", isBusy: recording)
-            TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                BigTimerText(seconds: recorder.elapsed(at: context.date), size: 46, isDimmed: !recording)
+            if !interrupted {
+                StatusPill(text: recording ? "録音中" : "止まっています", tint: recording ? Palette.record : Palette.amber,
+                           systemImage: recording ? "record.circle.fill" : "pause.circle.fill", isBusy: recording)
+                    .transition(.opacity)
+                TimelineView(.periodic(from: .now, by: 0.5)) { context in
+                    BigTimerText(seconds: recorder.elapsed(at: context.date), size: 46, isDimmed: !recording)
+                }
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.6, anchor: .top)))
+                LevelWaveform(levels: history.levels, tint: recording ? Palette.record : .secondary, barWidth: 2, spacing: 2)
+                    .frame(height: 18)
+                    .padding(.horizontal, 16)
+                    .opacity(recording ? 1 : 0.35)
+                    .transition(.opacity)
             }
-            LevelWaveform(levels: history.levels, tint: recording ? Palette.record : .secondary, barWidth: 2, spacing: 2)
-                .frame(height: 18)
-                .padding(.horizontal, 16)
-                .opacity(recording ? 1 : 0.35)
             if let notice = recorder.notice {
                 Text(notice)
                     .font(.caption2)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Palette.amber)
                     .lineLimit(3)
+                    // 縦が足りなくても 1 行に潰さない
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(Motion.content(reduceMotion: reduceMotion))
             }
             Spacer(minLength: 2)
-            if recorder.phase == .interrupted {
+            if interrupted {
                 Button {
                     recorder.resume()
                 } label: {
@@ -267,6 +282,7 @@ struct WatchRecordingView: View {
                     }
                 }
                 .buttonStyle(PillButtonStyle(height: 38))
+                .transition(Motion.content(reduceMotion: reduceMotion))
             }
             Button {
                 confirmingStop = true
@@ -279,6 +295,10 @@ struct WatchRecordingView: View {
             .buttonStyle(PillButtonStyle(height: 42))
         }
         .padding(.top, 2)
+        .animation(Motion.layout, value: interrupted)
+        .onChange(of: model.recorder.phase, initial: true) { _, phase in
+            if phase != .idle { lastPhase = phase }
+        }
         .confirmationDialog("録音を止めますか？", isPresented: $confirmingStop) {
             Button("止めて送る", role: .destructive) { recorder.stop() }
             Button("続ける", role: .cancel) {}
